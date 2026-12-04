@@ -24,8 +24,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Find and safely extract source ZIP
-        id: extract
+      - name: Safely extract source ZIP
         shell: bash
         run: |
           set -euo pipefail
@@ -34,6 +33,7 @@ jobs:
             echo "No ZIP archive found in the repository root."
             exit 1
           fi
+
           DEST="$RUNNER_TEMP/f13-source"
           mkdir -p "$DEST"
           python3 - "$ZIP_FILE" "$DEST" <<'PY'
@@ -47,8 +47,25 @@ jobs:
                       raise SystemExit(f"Unsafe ZIP path rejected: {item.filename}")
               zf.extractall(destination)
           PY
-          cp -a "$DEST/." "$GITHUB_WORKSPACE/"
-          rm -f "$ZIP_FILE"
+
+          echo "SOURCE_ZIP=$ZIP_FILE" >> "$GITHUB_ENV"
+          echo "SOURCE_DIR=$DEST" >> "$GITHUB_ENV"
+
+      - name: Prepare develop branch and import source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin develop >/dev/null 2>&1; then
+            git fetch origin develop
+            git switch --force-create develop origin/develop
+          else
+            git switch --create develop
+          fi
+
+          cp -a "$SOURCE_DIR/." "$GITHUB_WORKSPACE/"
+          rm -f "$SOURCE_ZIP"
+
+          # Ensure the APK build workflow also runs for commits on develop.
           if [[ -f .github/workflows/build.yml ]]; then
             python3 - <<'PY'
           from pathlib import Path
@@ -60,17 +77,12 @@ jobs:
           PY
           fi
 
-      - name: Commit extracted project to develop
-        shell: bash
-        run: |
-          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -C develop
           git add -A
           if git diff --cached --quiet; then
             echo "No extracted source changes to commit."
             exit 0
           fi
           git commit -m "Import Galaxy F13 launcher source"
-          git push --force-with-lease origin develop
+          git push origin develop
