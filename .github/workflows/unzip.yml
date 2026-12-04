@@ -1,0 +1,76 @@
+name: Unzip launcher source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unzip-launcher-source
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out uploaded archive
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Find and safely extract source ZIP
+        id: extract
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)"
+          if [[ -z "$ZIP_FILE" ]]; then
+            echo "No ZIP archive found in the repository root."
+            exit 1
+          fi
+          DEST="$RUNNER_TEMP/f13-source"
+          mkdir -p "$DEST"
+          python3 - "$ZIP_FILE" "$DEST" <<'PY'
+          import pathlib, sys, zipfile
+          archive = pathlib.Path(sys.argv[1])
+          destination = pathlib.Path(sys.argv[2]).resolve()
+          with zipfile.ZipFile(archive) as zf:
+              for item in zf.infolist():
+                  target = (destination / item.filename).resolve()
+                  if not target.is_relative_to(destination):
+                      raise SystemExit(f"Unsafe ZIP path rejected: {item.filename}")
+              zf.extractall(destination)
+          PY
+          cp -a "$DEST/." "$GITHUB_WORKSPACE/"
+          rm -f "$ZIP_FILE"
+          if [[ -f .github/workflows/build.yml ]]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path(".github/workflows/build.yml")
+          s = p.read_text()
+          s = s.replace('branches: ["main", "master"]',
+                        'branches: ["main", "master", "develop"]')
+          p.write_text(s)
+          PY
+          fi
+
+      - name: Commit extracted project to develop
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C develop
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted source changes to commit."
+            exit 0
+          fi
+          git commit -m "Import Galaxy F13 launcher source"
+          git push --force-with-lease origin develop
