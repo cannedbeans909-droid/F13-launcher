@@ -66,6 +66,22 @@ jobs:
           cp -a "$SOURCE_DIR/." "$GITHUB_WORKSPACE/"
           rm -f "$SOURCE_ZIP"
 
+          # Correct Android Settings actions that are not exposed as SDK constants.
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("app/src/main/java/com/minimal/f13launcher/MainActivity.kt")
+          code = source.read_text()
+          code = code.replace(
+              '"notification_settings" -> Intent(Settings.ACTION_NOTIFICATION_SETTINGS)',
+              '"notification_settings" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply { putExtra(Settings.EXTRA_APP_PACKAGE, packageName) }'
+          )
+          code = code.replace(
+              'Intent(Settings.ACTION_PRIVATE_DNS_SETTINGS)',
+              'Intent("android.settings.PRIVATE_DNS_SETTINGS")'
+          )
+          source.write_text(code)
+          PY
+
           # The source archive contains its own build workflow. GitHub's
           # Actions token cannot create workflow files unless the app has
           # separate workflow permission, so keep it out of this push.
