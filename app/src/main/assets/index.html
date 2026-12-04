@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>MinimalUI v13 — Stability Update</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #111216;
+    --surface-2: #181a20;
+    --surface-hover: #22252e;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f7f8fa;
+    --text-secondary: #9097a5;
+    --accent: #ffffff;
+    --accent-text: #000000;
+    --red: #ef4444;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --icon-bg: #181a21;
+    --icon-stroke: #ffffff;
+    --icon-fill: rgba(255, 255, 255, 0.12);
+    --bezel: #18181b;
+    --shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #ebedf2;
+    --surface-hover: #e1e4ec;
+    --border: rgba(0, 0, 0, 0.08);
+    --text: #0f1116;
+    --text-secondary: #5f6573;
+    --accent: #0f1116;
+    --accent-text: #ffffff;
+    --red: #dc2626;
+    --green: #16a34a;
+    --blue: #2563eb;
+    --amber: #d97706;
+    --icon-bg: #ebedf2;
+    --icon-stroke: #0f1116;
+    --icon-fill: rgba(15, 17, 22, 0.09);
+    --bezel: #27272a;
+    --shadow: 0 30px 80px rgba(15, 23, 42, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  body.fullscreen-mode {
+    padding: 0;
+    background: var(--bg);
+  }
+
+  /* v9: quiet graphite-and-paper wallpaper treatment; no animated background layers */
+  #homeScreen {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 82% 18%, rgba(255,255,255,.055), transparent 42%),
+      radial-gradient(ellipse at 12% 78%, rgba(255,255,255,.035), transparent 46%),
+      linear-gradient(145deg, rgba(255,255,255,.018), transparent 58%);
+  }
+  [data-theme="light"] #homeScreen {
+    background-image:
+      radial-gradient(ellipse at 82% 18%, rgba(0,0,0,.045), transparent 42%),
+      radial-gradient(ellipse at 12% 78%, rgba(0,0,0,.025), transparent 46%),
+      linear-gradient(145deg, rgba(0,0,0,.015), transparent 58%);
+  }
+  .home-folder { min-width:0; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:14px; padding:10px 4px 9px; text-align:center; }
+  .home-folder-glyph { width:30px;height:24px;margin:0 auto 6px;border:1.5px solid var(--text-secondary);border-radius:6px;position:relative;opacity:.85; }
+  .home-folder-glyph:before { content:"";position:absolute;left:3px;top:-5px;width:12px;height:5px;border:1.5px solid var(--text-secondary);border-bottom:0;border-radius:4px 4px 0 0; }
+  .home-folder-name { display:block;font-size:10px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .home-folder-count { display:block;font-size:9px;color:var(--text-secondary);margin-top:2px; }
+
+  /* Top Floating Control Bar */
+  .tester-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #171a21;
+    padding: 6px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    z-index: 70;
+  }
+
+  body.fullscreen-mode .tester-bar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    padding: 5px 7px;
+    opacity: 0.92;
+  }
+
+  body.fullscreen-mode .tester-bar .hide-fs { display: none; }
+
+  .ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: #9ca3af;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ctrl-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+  .ctrl-btn.active { background: #ffffff; color: #090a0d; font-weight: 600; }
+  .ctrl-divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.12); margin: 0 2px; }
+
+  /* Galaxy F13 4G Phone Frame */
+  .phone-frame {
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s ease;
+  }
+
+  body.fullscreen-mode .phone-frame {
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .phone-frame.torch-glow {
+    box-shadow: 0 0 60px rgba(255, 248, 200, 0.9), var(--shadow);
+    border-color: #fef9c3;
+  }
+
+  body.fullscreen-mode .phone-frame.torch-glow {
+    box-shadow: inset 0 0 38px rgba(255, 248, 200, 0.85);
+  }
+
+  /* PERSISTENT SYSTEM STATUS BAR */
+  .system-status-bar {
+    height: 32px;
+    padding: 7px 16px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg);
+    position: relative;
+    z-index: 45;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sb-left { display: flex; align-items: center; gap: 5px; }
+  .sb-time { font-weight: 700; letter-spacing: -0.2px; }
+  .sb-date { color: var(--text-secondary); font-size: 10px; }
+  .notif-pip { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+
+  .notch {
+    width: 20px;
+    height: 13px;
+    background: var(--bezel);
+    border-bottom-left-radius: 11px;
+    border-bottom-right-radius: 11px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  body.fullscreen-mode .notch { display: none; }
+
+  .sb-right { display: flex; align-items: center; gap: 5px; }
+  .net-speed { font-size: 9.5px; font-weight: 700; color: var(--text-secondary); min-width: 44px; text-align: right; }
+
+  .sig-bars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; }
+  .sig-bars i { width: 2px; border-radius: 1px; background: var(--text); display: block; }
+  .sig-bars i:nth-child(1) { height: 3px; }
+  .sig-bars i:nth-child(2) { height: 5px; }
+  .sig-bars i:nth-child(3) { height: 7.5px; }
+  .sig-bars i:nth-child(4) { height: 10px; opacity: 0.35; }
+
+  .bat-badge { display: inline-flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; }
+
+  /* Subtle top edge pull indicator when dragging down */
+  .shade-pull-indicator {
+    position: absolute;
+    top: 34px;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0.4);
+    width: 110px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--text);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 42;
+    transition: opacity 0.1s ease;
+  }
+
+  /* Springy Screen Transitions */
+  .screen {
+    flex: 1;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    padding: 6px 18px 8px;
+    overflow: hidden;
+    animation: screenEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .screen.active { display: flex; }
+
+  @keyframes screenEnter {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes rowStagger {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HOME SCREEN */
+  .hero-header {
+    margin-top: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .clock {
+    font-size: 50px;
+    font-weight: 200;
+    color: var(--text);
+    line-height: 0.95;
+    letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .meta-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .date-text { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+
+  .battery-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* SWIPEABLE WIDGET CAROUSEL */
+  .widget-carousel { margin-bottom: 10px; }
+
+  .widget-slide {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 12px 14px;
+    min-height: 76px;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeWidget 0.2s ease;
+  }
+
+  .widget-slide.active { display: flex; }
+
+  @keyframes fadeWidget {
+    from { opacity: 0.3; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .widget-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+  .w-dot { width: 5px; height: 5px; border-radius: 99px; background: var(--text-secondary); opacity: 0.3; cursor: pointer; transition: all 0.2s ease; }
+  .w-dot.active { width: 14px; opacity: 1; background: var(--text); }
+
+  /* Weather Widget Details */
+  .weather-left { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+  .weather-temp-row { display: flex; align-items: baseline; gap: 8px; }
+  .weather-temp { font-size: 27px; font-weight: 300; color: var(--text); letter-spacing: -1px; }
+  .weather-cond { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .weather-loc { font-size: 11px; color: var(--text-secondary); }
+
+  .weather-scene { width: 64px; height: 50px; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sun-core { width: 22px; height: 22px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.7); z-index: 2; }
+  .sun-rays { position: absolute; width: 42px; height: 42px; border-radius: 50%; border: 2px dashed #fbbf24; animation: spinRays 10s linear infinite; }
+  @keyframes spinRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .moon-wrap { position: relative; width: 46px; height: 42px; display: flex; align-items: center; justify-content: center; }
+  .star-dot { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #93c5fd; animation: twinkle 1.8s ease-in-out infinite alternate; }
+  .star-dot.s1 { top: 4px; left: 6px; }
+  .star-dot.s2 { top: 10px; right: 4px; animation-delay: 0.6s; }
+  .star-dot.s3 { bottom: 6px; left: 10px; animation-delay: 1.1s; }
+  @keyframes twinkle { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 1; transform: scale(1.3); } }
+
+  .cloud-body { animation: cloudFloat 3s ease-in-out infinite alternate; z-index: 2; }
+  @keyframes cloudFloat { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+
+  .rain-drops { position: absolute; bottom: 2px; display: flex; gap: 7px; }
+  .drop { width: 2px; height: 8px; border-radius: 99px; background: #38bdf8; animation: rainFall 0.85s linear infinite; }
+  .drop:nth-child(2) { animation-delay: 0.28s; }
+  .drop:nth-child(3) { animation-delay: 0.56s; }
+  @keyframes rainFall { 0% { transform: translateY(-4px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(11px); opacity: 0; } }
+
+  .bolt-flash { position: absolute; bottom: 2px; animation: flashBolt 1.8s infinite; }
+  @keyframes flashBolt { 0%, 70%, 100% { opacity: 0; } 75%, 85% { opacity: 1; } }
+
+
+  .wind-lines { display: flex; flex-direction: column; gap: 6px; width: 44px; }
+  .wind-line { height: 2.5px; border-radius: 99px; background: #94a3b8; animation: windGust 1.2s ease-in-out infinite; }
+  .wind-line:nth-child(1) { width: 38px; animation-delay: 0s; }
+  .wind-line:nth-child(2) { width: 44px; animation-delay: 0.25s; background: #cbd5e1; }
+  .wind-line:nth-child(3) { width: 30px; animation-delay: 0.5s; }
+  @keyframes windGust {
+    0% { transform: translateX(-8px); opacity: 0.25; }
+    50% { transform: translateX(8px); opacity: 1; }
+    100% { transform: translateX(-8px); opacity: 0.25; }
+  }
+
+  /* Now Playing Widget */
+  .media-info { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+  .eq-bars {
+    width: 38px; height: 38px; border-radius: 11px; background: var(--icon-bg);
+    border: 1px solid var(--border); display: flex; align-items: flex-end;
+    justify-content: center; gap: 3px; padding-bottom: 10px; flex-shrink: 0;
+  }
+  .eq-bars i { width: 3px; height: 6px; background: var(--text); border-radius: 2px; display: block; }
+  .eq-bars.playing i:nth-child(1) { animation: eqAnim 0.6s ease-in-out infinite alternate; }
+  .eq-bars.playing i:nth-child(2) { animation: eqAnim 0.45s ease-in-out infinite alternate 0.2s; }
+  .eq-bars.playing i:nth-child(3) { animation: eqAnim 0.7s ease-in-out infinite alternate 0.1s; }
+  @keyframes eqAnim { from { height: 4px; } to { height: 18px; } }
+
+  .track-meta { min-width: 0; }
+  .track-title { font-size: 13.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-artist { font-size: 11px; color: var(--text-secondary); }
+
+  .media-ctrls { display: flex; align-items: center; gap: 6px; }
+  .m-btn {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2);
+    border: 1px solid var(--border); color: var(--text); display: flex;
+    align-items: center; justify-content: center; cursor: pointer;
+  }
+  .m-btn.play { background: var(--accent); color: var(--accent-text); }
+
+  /* Digital Wellbeing Widget */
+  .wellbeing-left { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .wb-title { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+  .wb-val { font-size: 20px; font-weight: 600; color: var(--text); }
+  .wb-bar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 2px; width: 90%; }
+  .wb-fill { height: 100%; width: 38%; background: var(--green); border-radius: 99px; }
+
+  /* JOT DOWN + PINNED TASK */
+  .jot-card {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .jot-input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 12.5px; outline: none; user-select: text; }
+  .jot-input::placeholder { color: var(--text-secondary); }
+
+  .jot-action {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary);
+    font-size: 10.5px; font-weight: 600; padding: 4px 8px; border-radius: 8px; cursor: pointer;
+  }
+  .jot-action:hover { color: var(--text); background: var(--surface-hover); }
+
+  /* Selected Home Screen Apps */
+  .pinned-list { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }
+
+  .app-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 7.5px 10px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: background 0.14s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: rowStagger 0.22s ease both;
+  }
+
+  .app-row:hover { background: var(--surface); transform: translateX(2px); }
+  .app-row:active { transform: scale(0.97); }
+
+  /* HIGH-CONTRAST UNIQUE B&W APP ICON BOX */
+  .app-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--icon-bg);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--icon-stroke);
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  .app-info { flex: 1; min-width: 0; }
+  .app-title { font-size: 15.5px; font-weight: 500; color: var(--text); }
+  .app-sub { font-size: 11px; color: var(--text-secondary); }
+
+  .badge-pill {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(239, 68, 68, 0.16); color: var(--red);
+  }
+
+  .app-chevron { color: var(--text-secondary); opacity: 0.45; }
+
+  /* Bottom Dock */
+  .bottom-dock { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: 4px; }
+
+  .dock-icon-btn {
+    width: 42px; height: 42px; border-radius: 14px; background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); display: flex;
+    align-items: center; justify-content: center; cursor: pointer; position: relative;
+    transition: all 0.15s ease;
+  }
+  .dock-icon-btn:hover { background: var(--surface-hover); transform: translateY(-2px); }
+  .dock-icon-btn:active { transform: scale(0.94); }
+
+  .dock-badge {
+    position: absolute; top: -3px; right: -3px; width: 15px; height: 15px;
+    border-radius: 50%; background: var(--red); color: #fff; font-size: 9.5px;
+    font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+
+  .all-apps-btn {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); font-size: 12.5px;
+    font-weight: 600; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .all-apps-btn:hover { background: var(--surface-hover); transform: translateY(-2px); }
+  .all-apps-btn:active { transform: scale(0.96); }
+
+  /* APP DRAWER */
+  .drawer-top { display: flex; gap: 8px; align-items: center; margin-top: 4px; margin-bottom: 10px; }
+
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px; background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); display: flex;
+    align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface-hover); }
+
+  .search-wrap { flex: 1; position: relative; display: flex; align-items: center; }
+  .search-icon { position: absolute; left: 12px; color: var(--text-secondary); pointer-events: none; }
+  .search-box {
+    width: 100%; height: 40px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 0 32px 0 36px; border-radius: 12px; font-size: 14px;
+    outline: none; user-select: text;
+  }
+  .clear-search {
+    position: absolute; right: 10px; background: none; border: none;
+    color: var(--text-secondary); cursor: pointer; display: none; font-size: 14px;
+  }
+
+  .cat-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 4px; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary);
+    font-size: 11.5px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+  }
+  .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+
+  .drawer-body { flex: 1; display: flex; overflow: hidden; }
+  .all-apps-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 14px; }
+
+  .alpha-bar {
+    width: 16px; display: flex; flex-direction: column; justify-content: space-between;
+    align-items: center; padding: 4px 0; font-size: 9.5px; font-weight: 700; color: var(--text-secondary);
+  }
+  .alpha-bar span { cursor: pointer; padding: 1px 3px; }
+  .alpha-bar span:hover { color: var(--text); }
+
+  .drawer-row {
+    display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+    border-radius: 14px; cursor: pointer; transition: background 0.12s ease, transform 0.1s ease;
+  }
+  .drawer-row:hover { background: var(--surface); transform: translateX(2px); }
+
+  .drawer-icon-sm {
+    width: 38px; height: 38px; border-radius: 12px; background: var(--icon-bg);
+    border: 1.5px solid var(--border); display: flex; align-items: center;
+    justify-content: center; color: var(--icon-stroke); flex-shrink: 0;
+  }
+
+  .drawer-app-meta { flex: 1; min-width: 0; }
+  .drawer-app-name { font-size: 15.5px; font-weight: 500; color: var(--text); }
+  .drawer-app-cat { font-size: 11px; color: var(--text-secondary); }
+
+  /* SLIDE-DOWN CONTROL CENTER (ONE UI TOP-EDGE PULL MECHANISM!) */
+  .shade-overlay {
+    position: absolute; inset: 0; top: 32px; background: var(--bg); z-index: 35;
+    display: flex; flex-direction: column; padding: 10px 18px 14px;
+    transform: translateY(-105%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .shade-overlay.open { transform: translateY(0); }
+
+  .shade-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .shade-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .clear-notifs-link { background: none; border: none; color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer; }
+
+  .toggles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tile {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    padding: 11px 6px; border-radius: 15px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .tile:active { transform: scale(0.95); }
+  .tile.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .tile-label { font-size: 11px; font-weight: 600; }
+
+  .sliders-card {
+    background: var(--surface); border: 1px solid var(--border); padding: 10px 14px;
+    border-radius: 16px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .slider-row { display: flex; align-items: center; gap: 10px; color: var(--text); }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
+  .slider-pct { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); min-width: 34px; text-align: right; }
+
+  .notif-hint-bar { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; padding: 0 2px; }
+  .notif-list { flex: 1; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; }
+
+  .notif-card {
+    background: var(--surface); border: 1px solid var(--border); padding: 11px 12px;
+    border-radius: 15px; display: flex; gap: 10px; align-items: flex-start;
+    cursor: grab; touch-action: pan-y; position: relative;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .notif-card.dragging { transition: none; cursor: grabbing; }
+  .notif-icon {
+    width: 32px; height: 32px; border-radius: 10px; background: var(--icon-bg);
+    border: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: center; color: var(--text); flex-shrink: 0;
+  }
+  .notif-content { flex: 1; pointer-events: none; }
+  .notif-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+  .notif-body { font-size: 12.5px; color: var(--text); line-height: 1.35; }
+
+  .shade-grabber-zone { padding: 10px 0 2px; display: flex; flex-direction: column; align-items: center; }
+  .shade-grabber-bar { width: 44px; height: 4px; border-radius: 99px; background: var(--text-secondary); opacity: 0.45; }
+
+  /* SHARED APP HEADER */
+  .phone-header { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 10px; }
+
+  /* PHONE APP */
+  .sub-tabs { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 3px; margin-bottom: 10px; }
+  .sub-tab {
+    flex: 1; background: transparent; border: none; color: var(--text-secondary);
+    font-size: 12px; font-weight: 600; padding: 7px 4px; border-radius: 9px; cursor: pointer;
+  }
+  .sub-tab.active { background: var(--accent); color: var(--accent-text); }
+  .phone-panel { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+  .phone-panel.active { display: flex; }
+  .filter-pills { display: flex; gap: 6px; margin-bottom: 10px; }
+  .f-pill {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary);
+    font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .f-pill.active { background: var(--surface-hover); color: var(--text); border-color: var(--text-secondary); }
+  .call-log-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .call-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .call-left { display: flex; align-items: center; gap: 10px; }
+  .call-type-icon { width: 32px; height: 32px; border-radius: 10px; background: var(--icon-bg); display: flex; align-items: center; justify-content: center; }
+  .call-type-icon.missed { color: var(--red); background: rgba(239, 68, 68, 0.12); }
+  .call-type-icon.incoming { color: var(--green); }
+  .call-type-icon.outgoing { color: var(--blue); }
+  .call-name { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .call-name.missed-text { color: var(--red); }
+  .call-meta { font-size: 11px; color: var(--text-secondary); }
+  .call-back-btn {
+    width: 34px; height: 34px; border-radius: 50%; background: rgba(34, 197, 94, 0.15);
+    color: var(--green); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  .dial-display {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 10px; font-size: 26px; font-weight: 500;
+    color: var(--text); text-align: right; min-height: 54px; letter-spacing: 1.5px; overflow: hidden;
+  }
+  .dial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+  .dial-key {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    color: var(--text); font-size: 20px; font-weight: 500; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .dial-key span { font-size: 8.5px; color: var(--text-secondary); }
+  .dial-key:active { background: var(--accent); color: var(--accent-text); }
+  .dial-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .sim-call-btn {
+    flex: 1; background: #16a34a; color: #fff; border: none; padding: 12px 8px;
+    border-radius: 14px; font-weight: 600; font-size: 12.5px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+  }
+  .sim-call-btn.sim2 { background: #2563eb; }
+  .del-btn {
+    width: 48px; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  /* NOTES APP */
+  .note-editor-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 10px 12px; margin-bottom: 10px; display: flex; gap: 8px;
+  }
+  .note-editor-input {
+    flex: 1; background: transparent; border: none; color: var(--text);
+    font-size: 13.5px; outline: none; user-select: text;
+  }
+  .add-note-btn {
+    background: var(--accent); color: var(--accent-text); border: none;
+    padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .notes-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .note-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .note-item-text { font-size: 13.5px; color: var(--text); line-height: 1.4; }
+  .note-item-time { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+  .note-del { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 14px; }
+
+  /* CLOCK / FOCUS TIMER APP */
+  .timer-circle {
+    width: 210px; height: 210px; border-radius: 50%; border: 3px solid var(--border);
+    margin: 24px auto; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 6px; background: var(--surface);
+  }
+  .timer-digits { font-size: 44px; font-weight: 200; color: var(--text); font-variant-numeric: tabular-nums; }
+  .timer-sub { font-size: 11.5px; color: var(--text-secondary); }
+  .timer-presets { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+  .timer-ctrls { display: flex; justify-content: center; gap: 12px; }
+
+  /* CALCULATOR APP */
+  .calc-display {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px; margin-bottom: 12px; text-align: right; min-height: 86px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .calc-expr { font-size: 13px; color: var(--text-secondary); min-height: 18px; }
+  .calc-val { font-size: 34px; font-weight: 300; color: var(--text); overflow: hidden; }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: 1; }
+  .calc-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+    color: var(--text); font-size: 18px; font-weight: 500; cursor: pointer;
+  }
+  .calc-btn.op { color: var(--blue); font-weight: 600; }
+  .calc-btn.eq { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+
+  /* UPI QUICK PAY & QR APP */
+  .upi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .qr-box {
+    width: 140px; height: 140px; border-radius: 16px; background: #ffffff;
+    padding: 10px; display: flex; align-items: center; justify-content: center;
+  }
+  .upi-id-pill {
+    background: var(--surface-2); border: 1px solid var(--border); padding: 5px 12px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer;
+  }
+
+  /* STORAGE & FILES MANAGER APP */
+  .storage-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .storage-bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; display: flex; margin: 10px 0 8px; }
+  .st-seg-apps { width: 42%; background: var(--text); }
+  .st-seg-media { width: 24%; background: var(--blue); }
+  .st-seg-sys { width: 14%; background: var(--text-secondary); }
+
+  /* SETTINGS & HOME APPS SELECTOR */
+  .settings-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .settings-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+  }
+  .settings-card:hover { background: var(--surface-hover); }
+  .s-card-left { display: flex; align-items: center; gap: 12px; }
+  .s-card-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .s-card-sub { font-size: 11.5px; color: var(--text-secondary); }
+
+  .check-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+  }
+  .check-left { display: flex; align-items: center; gap: 11px; font-size: 14.5px; font-weight: 500; color: var(--text); }
+  .toggle-switch {
+    width: 38px; height: 22px; border-radius: 999px; background: var(--surface-2);
+    border: 1px solid var(--border); position: relative; transition: background 0.2s ease;
+  }
+  .toggle-switch.on { background: var(--green); border-color: var(--green); }
+  .toggle-knob {
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    position: absolute; top: 2px; left: 2px; transition: transform 0.2s ease;
+  }
+  .toggle-switch.on .toggle-knob { transform: translateX(16px); }
+
+  /* LOCK / AOD OVERLAY (Double-tap clock to lock!) */
+  .lock-overlay {
+    position: absolute; inset: 0; background: #000000; z-index: 65;
+    display: none; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 64px 24px 36px; color: #ffffff; cursor: pointer;
+    animation: fadeInLock 0.25s ease;
+  }
+  .lock-overlay.active { display: flex; }
+  @keyframes fadeInLock { from { opacity: 0; } to { opacity: 1; } }
+  .lock-clock { font-size: 68px; font-weight: 200; letter-spacing: -2px; }
+  .lock-hint { font-size: 12px; color: #8e95a2; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  /* CAMERA */
+  .cam-viewfinder {
+    flex: 1; background: #090a0c; border: 1px solid var(--border); border-radius: 22px;
+    margin: 8px 0 16px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; color: #9ca3af;
+  }
+  .cam-reticle { width: 76px; height: 76px; border: 1.5px solid rgba(255,255,255,0.7); border-radius: 50%; }
+  .cam-badge { background: rgba(255,255,255,0.1); color: #f3f4f6; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .shutter-ring {
+    width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--text);
+    padding: 4px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .shutter-core { width: 100%; height: 100%; border-radius: 50%; background: var(--text); }
+
+  .dim-overlay { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 30; }
+
+  .toast {
+    position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: var(--accent-text); font-size: 12px; font-weight: 600;
+    padding: 8px 16px; border-radius: 999px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    opacity: 0; pointer-events: none; transition: opacity 0.18s ease; white-space: nowrap; z-index: 68;
+  }
+  .toast.show { opacity: 1; }
+
+  .gesture-pill {
+    width: 108px; height: 4px; background: var(--text-secondary); border-radius: 99px;
+    margin: 4px auto 8px; opacity: 0.4; cursor: pointer; z-index: 25;
+  }
+
+  ::-webkit-scrollbar { width: 0px; }
+
+  /* Low-power mode: stop decorative animation and expensive visual effects. */
+  html.performance-mode *,
+  html.performance-mode *::before,
+  html.performance-mode *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html.performance-mode .weather-scene,
+  html.performance-mode .eq-bars,
+  html.performance-mode .sun-rays,
+  html.performance-mode .rain-drops,
+  html.performance-mode .wind-lines { animation: none !important; }
+  .notif-access-btn {
+    border: 0; background: transparent; color: var(--text); font-size: 11px;
+    font-weight: 700; padding: 3px 6px; border-radius: 7px;
+  }
+  .settings-section-label {
+    color: var(--text-secondary); font-size: 10px; font-weight: 700;
+    letter-spacing: .08em; padding: 8px 3px 2px; text-transform: uppercase;
+  }
+
+
+  /* Pastel-inspired graphite / warm-paper finish; no saturated accent colors. */
+  .phone-frame { background-image: radial-gradient(ellipse at 15% 8%, rgba(225,220,211,.10), transparent 42%), linear-gradient(155deg, rgba(247,244,237,.035), transparent 55%); }
+  .app-icon-box img.native-app-icon, .drawer-icon-sm img.native-app-icon { width:100%;height:100%;object-fit:contain;border-radius:inherit; }
+  .native-app-icon-wrap { overflow:hidden; padding:4px; }
+  .weather-scene svg, .weather-scene .cloud-body { filter: grayscale(1); animation: weatherDrift 4s ease-in-out infinite alternate; }
+  @keyframes weatherDrift { from { transform: translateY(-1px); } to { transform: translateY(2px); } }
+  .weather-live-meta { font-size:10px;color:var(--text-secondary);margin-top:3px; }
+  .home-folder.create-folder { border-style:dashed;opacity:.8; }
+  .ambient-preview { background:linear-gradient(145deg,#171717,#34322f);color:#e5e0d7;border-radius:18px;padding:18px;text-align:center; }
+  .ambient-preview strong { display:block;font-size:36px;font-weight:200;letter-spacing:-2px; }
+  .ambient-preview small { color:#aaa49a;letter-spacing:.12em; }
+  .feature-note { font-size:10px;color:var(--text-secondary);line-height:1.45;margin:4px 2px 8px; }
+  .folder-modal { position:absolute;inset:0;z-index:110;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:22px; }
+  .folder-dialog { width:100%;max-height:82%;display:flex;flex-direction:column;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.35); }
+  .folder-choice-list { overflow:auto;min-height:70px;max-height:42vh;display:flex;flex-direction:column;gap:5px; }
+  .folder-choice { display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:12px; }
+  .folder-choice input { accent-color:var(--accent); }
+  .app-folder-filter { font-size:11px;color:var(--text-secondary);padding:0 8px 7px; }
+  .performance-mode *, .performance-mode *::before, .performance-mode *::after { animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+  /* v12 lightweight feature surfaces */
+  .v12-tools-row{display:flex;gap:7px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none}.v12-tools-row button,.drawer-tools button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 11px;font-size:10px;white-space:nowrap}
+  .drawer-tools{display:flex;gap:6px;padding:0 16px 9px}.drawer-tools select{min-width:0;flex:1;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px;font-size:10px}
+  .v12-panel{margin:10px 16px 16px;padding:16px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text)}.v12-panel h3{font-size:15px;margin-bottom:5px}.v12-muted{font-size:11px;color:var(--text-secondary);line-height:1.5}.v12-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.v12-stat{background:var(--surface-2);border-radius:13px;padding:12px}.v12-stat b{display:block;font-size:19px;font-weight:600;margin-top:4px}.v12-stat span{font-size:10px;color:var(--text-secondary)}
+  .v12-action{border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:10px 13px;border-radius:12px;font-size:11px;font-weight:600}.v12-action.primary{background:var(--accent);color:var(--accent-text)}.v12-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.v12-clip-item{padding:12px;border:1px solid var(--border);border-radius:13px;margin-top:8px;font-size:12px;word-break:break-word;background:var(--surface)}
+  .v12-player-controls{display:flex;gap:8px;align-items:center}.v12-player-controls button{width:32px;height:32px;border:1px solid var(--border);border-radius:50%;background:var(--surface-2);color:var(--text);font-size:13px}
+  .v12-notif-group{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);padding:12px 4px 5px}
+  #homeScreen.wallpaper-blush{background-image:linear-gradient(145deg,#f3dfe4,#e9e6f4 48%,#dcecf0)!important;color:#24232b}#homeScreen.wallpaper-sage{background-image:linear-gradient(145deg,#dce9dc,#e8eddf 52%,#d9e7e8)!important;color:#242b27}#homeScreen.wallpaper-sky{background-image:linear-gradient(145deg,#dceafa,#e9e4f4 52%,#f4e6e0)!important;color:#252936}#homeScreen.wallpaper-sand{background-image:linear-gradient(145deg,#f2e6d4,#eee2e8 52%,#e2e9e6)!important;color:#302b26}
+  #homeScreen.wallpaper-blush .clock,#homeScreen.wallpaper-sage .clock,#homeScreen.wallpaper-sky .clock,#homeScreen.wallpaper-sand .clock{color:inherit}#homeScreen.wallpaper-blush .date-text,#homeScreen.wallpaper-sage .date-text,#homeScreen.wallpaper-sky .date-text,#homeScreen.wallpaper-sand .date-text{color:inherit}
+  html.performance-mode .v12-player-controls button{transition:none}html.performance-mode .v12-tools-row{scroll-behavior:auto}
+
+
+  #homeScreen.wallpaper-blush .weather-temp,#homeScreen.wallpaper-blush .weather-cond,#homeScreen.wallpaper-blush .weather-loc,#homeScreen.wallpaper-blush .app-title,#homeScreen.wallpaper-blush .date-text,
+  #homeScreen.wallpaper-sage .weather-temp,#homeScreen.wallpaper-sage .weather-cond,#homeScreen.wallpaper-sage .weather-loc,#homeScreen.wallpaper-sage .app-title,#homeScreen.wallpaper-sage .date-text,
+  #homeScreen.wallpaper-sky .weather-temp,#homeScreen.wallpaper-sky .weather-cond,#homeScreen.wallpaper-sky .weather-loc,#homeScreen.wallpaper-sky .app-title,#homeScreen.wallpaper-sky .date-text,
+  #homeScreen.wallpaper-sand .weather-temp,#homeScreen.wallpaper-sand .weather-cond,#homeScreen.wallpaper-sand .weather-loc,#homeScreen.wallpaper-sand .app-title,#homeScreen.wallpaper-sand .date-text{color:#292833}
+
+</style>
+</head>
+<body>
+
+  <!-- Samsung Galaxy F13 4G Simulator -->
+  <div class="phone-frame" id="phoneFrame">
+    <div class="dim-overlay" id="dimOverlay"></div>
+    <div class="shade-pull-indicator" id="shadePullIndicator"></div>
+
+
+    <!-- SCREEN 1: HOME SCREEN -->
+    <div class="screen active" id="homeScreen">
+      <div class="hero-header">
+        <div class="clock" id="clockDisplay">11:57</div>
+        <div class="meta-stack">
+          <div class="date-text" id="dateDisplay">Tue, 1 Dec</div>
+          <div class="battery-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            84% • 2.1 GB Free
+          </div>
+        </div>
+      </div>
+
+      <!-- MULTI-WIDGET STACK -->
+      <div class="widget-carousel">
+        <div class="widget-slide active" id="wSlide0">
+          <div class="weather-left" onclick="cycleWeatherState()">
+            <div class="weather-temp-row">
+              <span class="weather-temp" id="weatherTemp">24°</span>
+              <span class="weather-cond" id="weatherCond">Sunny</span>
+            </div>
+            <div class="weather-loc" id="weatherSub">New Delhi • Feels like 25° • H:27° L:14°</div>
+          </div>
+          <div class="weather-scene" id="weatherScene" onclick="cycleWeatherState()"></div>
+        </div>
+
+        <div class="widget-slide" id="wSlide1">
+          <div class="media-info">
+            <div class="app-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+            <div class="track-meta"><div class="track-title" id="mediaTrackTitle">Now playing</div><div class="track-artist" id="mediaTrackArtist">Start music in your player</div></div>
+          </div>
+          <div class="v12-player-controls"><button onclick="mediaControl('previous')">|‹</button><button onclick="mediaControl('playpause')" id="mediaPlayButton">▶</button><button onclick="mediaControl('next')">›|</button><button onclick="refreshMediaWidget()">↻</button></div>
+        </div>
+
+        <div class="widget-slide" id="wSlide2">
+          <div class="wellbeing-left">
+            <div class="wb-title">FOCUS TIMER</div>
+            <div class="wb-val">A quiet space to focus</div>
+            <div style="font-size:10.5px;color:var(--text-secondary);margin-top:5px;">No screen-time tracking or background service</div>
+          </div>
+          <button class="jot-action" onclick="switchScreen('clockScreen')">Open timer</button>
+        </div>
+
+        <div class="widget-dots">
+          <span class="w-dot active" onclick="showWidgetSlide(0)"></span>
+          <span class="w-dot" onclick="showWidgetSlide(1)"></span>
+          <span class="w-dot" onclick="showWidgetSlide(2)"></span>
+        </div>
+      </div>
+
+      <div class="v12-tools-row" style="padding-top:2px">
+        <button onclick="openBatteryDashboard()" id="homeBatteryWidget">Battery · --%</button>
+        <button onclick="switchScreen('clockScreen')" id="homeCalendarWidget">Today · Focus timer</button>
+        <button onclick="openClipboardManager()">Clipboard</button>
+      </div>
+      <!-- JOT DOWN QUICK SCRATCHPAD -->
+      <div class="jot-card">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-secondary); flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <input type="text" class="jot-input" id="jotInput" placeholder="Jot down a quick note or reminder..." oninput="saveJot()" />
+        <button class="jot-action" onclick="pinJotToNotes()" title="Save into Notes app">Save</button>
+        <button class="jot-action" onclick="clearJot()" title="Clear">✕</button>
+      </div>
+
+      <!-- Selected Home Screen Apps -->
+      <div class="pinned-list" id="pinnedList"></div>
+
+      <!-- Bottom Dock -->
+      <div class="bottom-dock">
+        <button class="dock-icon-btn" onclick="switchScreen('phoneScreen')" title="Phone dialer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+
+        <button class="all-apps-btn" onclick="switchScreen('drawerScreen')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>All Apps</span>
+        </button>
+
+        <button class="dock-icon-btn" onclick="switchScreen('cameraScreen')" title="Camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: CLEAN APP DRAWER -->
+    <div class="screen" id="drawerScreen">
+      <div class="drawer-top">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="search-box" id="searchInput" placeholder="Tap to search apps..." oninput="onSearchInput()" onkeydown="handleSearchKey(event)" />
+          <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">✕</button>
+        </div>
+        <button class="icon-btn" onclick="switchScreen('settingsScreen')" title="Launcher Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
+        </button>
+      </div>
+
+      <div class="cat-chips" id="catChips">
+        <button class="chip active" onclick="setCategory('All', this)">All</button>
+        <button class="chip" onclick="setCategory('Social', this)">Social</button>
+        <button class="chip" onclick="setCategory('Finance', this)">Finance &amp; UPI</button>
+        <button class="chip" onclick="setCategory('Tools', this)">Tools</button>
+        <button class="chip" onclick="setCategory('Media', this)">Media</button>
+      </div>
+
+      <div class="drawer-tools">
+        <select id="drawerSort" aria-label="Sort apps" onchange="renderDrawer()"><option value="az">A–Z</option><option value="za">Z–A</option></select>
+        <button onclick="manageHiddenApps()">Hidden apps</button>
+        <button onclick="toggleShowHidden()" id="showHiddenBtn">Show hidden</button>
+      </div>
+      <div class="drawer-body">
+        <div class="all-apps-list" id="allAppsList"></div>
+        <div class="alpha-bar" id="alphaBar"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: PHONE APP -->
+    <div class="screen" id="phoneScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">Phone</span>
+        <span style="width:40px;"></span>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="tabRecents" onclick="switchPhoneTab('recents')">Recents</button>
+        <button class="sub-tab" id="tabContacts" onclick="switchPhoneTab('contacts')">Contacts</button>
+        <button class="sub-tab" id="tabKeypad" onclick="switchPhoneTab('keypad')">Keypad</button>
+      </div>
+
+      <div class="phone-panel active" id="panelRecents">
+        <div class="filter-pills">
+          <button class="f-pill active" id="filterAllCalls" onclick="setCallFilter('all', this)">All Calls</button>
+          <button class="f-pill" id="filterMissedCalls" onclick="setCallFilter('missed', this)">Missed (2)</button>
+        </div>
+              <!-- CALL DETAILS & DELETE DRAWER -->
+      <div id="callDetailSheet" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span id="cdName" style="font-size:15px; font-weight:700; color:var(--text);">Contact</span>
+          <button class="jot-action" onclick="document.getElementById('callDetailSheet').style.display='none'">✕</button>
+        </div>
+        <div id="cdMeta" style="font-size:12px; color:var(--text-secondary); margin-bottom:10px; line-height:1.45;"></div>
+        <div style="display:flex; gap:8px;">
+          <button id="cdCallBtn" class="add-note-btn" style="flex:1; padding:8px;">Call Back</button>
+          <button id="cdDelBtn" class="jot-action" style="color:var(--red); border-color:rgba(239,68,68,0.3); padding:8px 14px;">Delete Call</button>
+        </div>
+      </div>
+        <div class="call-log-list" id="callLogList"></div>
+      </div>
+
+      <div class="phone-panel" id="panelContacts">
+        <div class="call-log-list" id="contactsList"></div>
+      </div>
+
+      <div class="phone-panel" id="panelKeypad">
+        <div class="dial-display" id="dialDisplay"></div>
+        <div class="dial-grid" id="dialGrid"></div>
+        <div class="dial-actions">
+          <button class="sim-call-btn" onclick="placeCall()">Open Phone app</button>
+          <button class="del-btn" onclick="delDigit()" title="Delete">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: BUILT-IN UPI SCAN & PAY HUB -->
+    <div class="screen" id="upiScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">UPI Quick Pay</span>
+        <span style="width:40px;"></span>
+      </div>
+            <!-- BUILT-IN LIVE QR SCANNER OVERLAY -->
+      <div id="qrScannerBox" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:12px; margin-bottom:10px; text-align:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:700; color:var(--text);">POINT CAMERA AT UPI QR</span>
+          <button class="jot-action" onclick="stopQrScanner()">Close</button>
+        </div>
+        <video id="qrVideo" playsinline style="width:100%; height:190px; object-fit:cover; border-radius:12px; background:#000;"></video>
+        <div id="qrScanStatus" style="font-size:11px; color:var(--text-secondary); margin-top:6px;">Scanning for UPI QR code...</div>
+      </div>
+      <div class="upi-card" style="padding:14px; gap:8px;">
+        <div style="display:flex; width:100%; gap:8px;">
+          <button class="add-note-btn" style="flex:1; padding:11px; font-size:13px;" onclick="scanUpiQrNative()">Scan Any UPI QR</button>
+        </div>
+        <input type="text" id="upiIdField" class="note-editor-input" style="width:100%; background:var(--surface-2); padding:9px 12px; border-radius:10px; border:1px solid var(--border);" placeholder="Enter UPI ID (e.g. shop@okaxis)" />
+        <div style="display:flex; width:100%; gap:8px;">
+          <input type="number" id="upiAmtField" class="note-editor-input" style="flex:1; background:var(--surface-2); padding:9px 12px; border-radius:10px; border:1px solid var(--border);" placeholder="Amount ₹" />
+          <button class="add-note-btn" style="padding:9px 18px;" onclick="payUpiDirect()">Pay Now</button>
+        </div>
+      </div>
+      <div class="settings-list" id="savedUpiList">
+        <div style="padding:12px 16px;color:var(--text-secondary);font-size:11px;line-height:1.5;">Only use a UPI ID or QR code you have verified. Payments are completed in your installed UPI app.</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: LIGHTWEIGHT STORAGE OVERVIEW -->
+    <div class="screen" id="filesScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">Storage</span>
+        <span style="width:40px;"></span>
+      </div>
+      <div class="storage-card">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;">
+          <span style="font-size:18px; font-weight:600; color:var(--text);" id="storageUsedText">Reading storage…</span>
+          <span style="font-size:11px; font-weight:600; color:var(--green);" id="storageFreeText">— available</span>
+        </div>
+        <div class="storage-bar">
+          <div id="storageUsedBar" style="height:100%;width:0;background:var(--text);border-radius:99px;"></div>
+        </div>
+        <div style="font-size:10.5px; color:var(--text-secondary);" id="storageDetailText">Device storage information</div>
+      </div>
+      <div class="settings-list">
+        <div class="settings-card" onclick="cleanJunkFiles()">
+          <div class="s-card-left">
+            <div class="app-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
+            <div>
+              <div class="s-card-title">Manage device storage</div>
+              <div class="s-card-sub">Open Android storage settings and review large files</div>
+            </div>
+          </div>
+          <span style="font-size:11.5px; font-weight:600; color:var(--text-secondary)">Open</span>
+        </div>
+        <div class="settings-card" onclick="hasNative() ? window.AndroidBridge.openFiles() : showToast('Open your device file manager')">
+          <div class="s-card-left">
+            <div class="app-icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
+            <div>
+              <div class="s-card-title">Browse files</div>
+              <div class="s-card-sub">Use the installed file manager</div>
+            </div>
+          </div>
+          <span style="font-size:11.5px; font-weight:600; color:var(--text-secondary)">Open</span>
+        </div>
+      </div>
+      <div style="padding:8px 18px;color:var(--text-secondary);font-size:10.5px;line-height:1.5;">The usage figure is for Android's data partition and may differ from the phone's advertised capacity because of reserved and system partitions.</div>
+    </div>
+
+    <!-- SCREEN 6: BUILT-IN NOTES APP -->
+    <div class="screen" id="notesScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">Minimal Notes</span>
+        <span style="width:40px;"></span>
+      </div>
+      <div class="note-editor-box">
+        <input type="text" class="note-editor-input" id="newNoteInput" placeholder="Write a new note..." onkeydown="if(event.key==='Enter') addNewNote()" />
+        <button class="add-note-btn" onclick="addNewNote()">Add</button>
+      </div>
+      <div class="notes-list" id="notesList"></div>
+    </div>
+
+    <!-- SCREEN 7: BUILT-IN FOCUS TIMER & CLOCK APP -->
+    <div class="screen" id="clockScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">Focus Timer</span>
+        <span style="width:40px;"></span>
+      </div>
+      <div class="timer-circle">
+        <div class="timer-digits" id="timerDisplay">25:00</div>
+        <div class="timer-sub" id="timerStatus">DEEP FOCUS SESSION</div>
+      </div>
+      <div class="timer-presets">
+        <button class="f-pill active" onclick="setTimerMinutes(25, this)">25m Focus</button>
+        <button class="f-pill" onclick="setTimerMinutes(10, this)">10m Sprint</button>
+        <button class="f-pill" onclick="setTimerMinutes(5, this)">5m Break</button>
+      </div>
+      <div class="timer-ctrls">
+        <button class="add-note-btn" id="timerStartBtn" style="padding: 11px 26px; font-size:14px;" onclick="toggleTimer()">Start</button>
+        <button class="icon-btn" style="width:auto; padding:0 18px;" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 8: BUILT-IN CALCULATOR APP -->
+    <div class="screen" id="calcScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">Calculator</span>
+        <span style="width:40px;"></span>
+      </div>
+      <div class="calc-display">
+        <div class="calc-expr" id="calcExpr"></div>
+        <div class="calc-val" id="calcVal">0</div>
+      </div>
+      <div class="calc-grid" id="calcGrid"></div>
+    </div>
+
+    <!-- SCREEN 9: LAUNCHER SETTINGS -->
+    <div class="screen" id="settingsScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">Launcher Settings</span>
+        <span style="width: 40px;"></span>
+      </div>
+
+      <div class="settings-list" id="settingsMainList">
+        <div class="settings-card" onclick="toggleAndroidTheme()">
+          <div class="s-card-left">
+            <div class="app-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </div>
+            <div>
+              <div class="s-card-title">Launcher Theme</div>
+              <div class="s-card-sub" id="themeSettingSub">AMOLED Dark (Battery Saver)</div>
+            </div>
+          </div>
+          <span style="font-size:11px; font-weight:600; color:var(--text-secondary)">Switch</span>
+        </div>
+
+        <div class="settings-card" onclick="togglePerformanceMode()">
+          <div class="s-card-left">
+            <div class="app-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18 12h3M16.3 7.7l2.1-2.1M8 14a4 4 0 1 1 8 0c0 2-1.5 2.6-2 4h-4c-.5-1.4-2-2-2-4Z"/><path d="M10 21h4"/></svg>
+            </div>
+            <div>
+              <div class="s-card-title">Low-power interface</div>
+              <div class="s-card-sub" id="performanceSettingSub">Animations and visual effects reduced</div>
+            </div>
+          </div>
+          <span id="performanceSettingState" style="font-size:11px;font-weight:700;color:var(--green)">On</span>
+        </div>
+
+        <div class="settings-section-label">Android system shortcuts</div>
+        <div class="settings-card" onclick="openSystemSettings('notifications')">
+          <div class="s-card-left"><div class="app-icon-box">◉</div><div><div class="s-card-title">Notification access</div><div class="s-card-sub" id="notificationAccessSub">Connect to show real notifications in the control centre</div></div></div>
+          <span style="font-size:11px;color:var(--text-secondary)">Open</span>
+        </div>
+        <div class="settings-card" onclick="openSystemSettings('battery')">
+          <div class="s-card-left"><div class="app-icon-box">▣</div><div><div class="s-card-title">Battery and power</div><div class="s-card-sub">Android battery usage and power saving settings</div></div></div>
+          <span style="font-size:11px;color:var(--text-secondary)">Open</span>
+        </div>
+        <div class="settings-card" onclick="openSystemSettings('storage')">
+          <div class="s-card-left"><div class="app-icon-box">▤</div><div><div class="s-card-title">Storage</div><div class="s-card-sub">Use Android storage tools instead of fake cache cleaning</div></div></div>
+          <span style="font-size:11px;color:var(--text-secondary)">Open</span>
+        </div>
+        <div class="settings-card" onclick="openSystemSettings('display')">
+          <div class="s-card-left"><div class="app-icon-box">◐</div><div><div class="s-card-title">Display</div><div class="s-card-sub">Screen brightness, refresh and timeout settings</div></div></div>
+          <span style="font-size:11px;color:var(--text-secondary)">Open</span>
+        </div>
+
+        <div class="settings-card" onclick="openHomeAppsSelector()">
+          <div class="s-card-left">
+            <div class="app-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <div>
+              <div class="s-card-title">Home Screen Apps</div>
+              <div class="s-card-sub" id="homeAppsCountSub">5 apps selected</div>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-secondary)"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+
+        <div class="settings-card" onclick="cycleWeatherState()">
+          <div class="s-card-left">
+            <div class="app-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            </div>
+            <div>
+              <div class="s-card-title">Weather preview</div>
+              <div class="s-card-sub" id="weatherSettingSub">Sunny</div>
+            </div>
+          </div>
+          <span style="font-size:11px; font-weight:600; color:var(--text-secondary)">Switch</span>
+        </div>
+
+        <div class="settings-card" onclick="setWeatherCity()">
+          <div class="s-card-left"><div class="app-icon-box">☁</div><div><div class="s-card-title">Live weather location</div><div class="s-card-sub" id="weatherLocationSub">Choose a city for live forecast</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Set</span>
+        </div>
+        <div class="settings-card" onclick="openAmbientDisplay()">
+          <div class="s-card-left"><div class="app-icon-box">◷</div><div><div class="s-card-title">Ambient clock</div><div class="s-card-sub">Minimal always-on style preview (in-app)</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Open</span>
+        </div>
+        <div class="settings-card" onclick="openPrivateDnsManager()">
+          <div class="s-card-left"><div class="app-icon-box">◈</div><div><div class="s-card-title">Private DNS ad & tracker protection</div><div class="s-card-sub" id="dnsProtectionSub">No VPN or root · configure Android Private DNS</div></div></div><span id="dnsProtectionState" style="font-size:11px;color:var(--text-secondary)">Setup</span>
+        </div>
+        <div class="feature-note">Opens Android's Private DNS settings and copies dns.adguard-dns.com for you. Paste it into “Private DNS provider hostname” and save. Requires Android 9 or newer. Filtering is handled by the DNS provider, not by a background MinimalUI service.</div>
+
+        <div class="settings-section-label">MinimalUI v12 tools</div>
+        <div class="settings-card" onclick="toggleFocusMode()"><div class="s-card-left"><div class="app-icon-box">◌</div><div><div class="s-card-title">Focus mode</div><div class="s-card-sub" id="focusSettingSub">Hide selected apps from this launcher</div></div></div><span id="focusSettingState" style="font-size:11px;color:var(--text-secondary)">Off</span></div>
+        <div class="settings-card" onclick="configureFocusApps()"><div class="s-card-left"><div class="app-icon-box">◎</div><div><div class="s-card-title">Choose Focus apps</div><div class="s-card-sub">Select which apps are hidden during Focus mode</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Edit</span></div>
+        <div class="settings-card" onclick="openBatteryDashboard()"><div class="s-card-left"><div class="app-icon-box">▣</div><div><div class="s-card-title">Battery dashboard</div><div class="s-card-sub">Battery level, temperature and charging state</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Open</span></div>
+        <div class="settings-card" onclick="openClipboardManager()"><div class="s-card-left"><div class="app-icon-box">▤</div><div><div class="s-card-title">Clipboard manager</div><div class="s-card-sub">Capture clipboard only when you tap</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Open</span></div>
+        <div class="settings-card" onclick="choosePastelWallpaper()"><div class="s-card-left"><div class="app-icon-box">◐</div><div><div class="s-card-title">Pastel wallpaper</div><div class="s-card-sub" id="wallpaperSettingSub">Choose a lightweight gradient</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Choose</span></div>
+        <div class="settings-card" onclick="backupLauncher()"><div class="s-card-left"><div class="app-icon-box">⇧</div><div><div class="s-card-title">Backup launcher settings</div><div class="s-card-sub">Export folders, theme and preferences to a file</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Export</span></div>
+        <div class="settings-card" onclick="restoreLauncher()"><div class="s-card-left"><div class="app-icon-box">⇩</div><div><div class="s-card-title">Restore launcher backup</div><div class="s-card-sub">Import a previous MinimalUI JSON backup</div></div></div><span style="font-size:11px;color:var(--text-secondary)">Import</span></div>
+        <div class="settings-card" onclick="cleanRam()">
+          <div class="s-card-left">
+            <div class="app-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+            </div>
+            <div>
+              <div class="s-card-title">Memory overview</div>
+              <div class="s-card-sub" id="settingsRamSub">Checking available memory…</div>
+            </div>
+          </div>
+          <span style="font-size:11px; font-weight:600; color:var(--text-secondary)">Manage apps</span>
+        </div>
+
+        <div class="settings-card" onclick="lockPhone()">
+          <div class="s-card-left">
+            <div class="app-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <div class="s-card-title">Screen lock &amp; security</div>
+              <div class="s-card-sub">Managed securely by Android</div>
+            </div>
+          </div>
+          <span style="font-size:11px; font-weight:600; color:var(--text-secondary)">Open</span>
+        </div>
+      </div>
+
+      <div class="settings-list" id="homeAppsChecklist" style="display:none;"></div>
+    </div>
+
+    <div class="screen" id="batteryScreen">
+      <div class="phone-header"><button class="icon-btn" onclick="switchScreen('homeScreen')">‹</button><span class="shade-title">Battery dashboard</span><button class="icon-btn" onclick="refreshBatteryDashboard()">↻</button></div>
+      <div class="v12-panel"><h3 id="batteryHero">Battery status</h3><div class="v12-muted" id="batterySummary">Reading battery information…</div><div class="v12-stat-grid"><div class="v12-stat"><span>Charge level</span><b id="batteryPercent">--%</b></div><div class="v12-stat"><span>Temperature</span><b id="batteryTemp">--</b></div><div class="v12-stat"><span>Charging</span><b id="batteryCharging">--</b></div><div class="v12-stat"><span>Battery health</span><b id="batteryHealth">--</b></div></div><div class="v12-row"><button class="v12-action" onclick="openSystemSettings('battery')">Android battery settings</button><button class="v12-action" onclick="refreshBatteryDashboard()">Refresh</button></div><p class="v12-muted" style="margin-top:12px">Temperature and health are reported by Android when available. This dashboard does not estimate battery lifespan or run background monitoring.</p></div>
+    </div>
+    <div class="screen" id="clipboardScreen">
+      <div class="phone-header"><button class="icon-btn" onclick="switchScreen('homeScreen')">‹</button><span class="shade-title">Clipboard manager</span><span style="width:40px"></span></div>
+      <div class="v12-panel"><h3>Private clipboard shelf</h3><p class="v12-muted">Clipboard contents are never monitored in the background. Tap Capture to read the current clipboard while MinimalUI is open.</p><div class="v12-row"><button class="v12-action primary" onclick="captureClipboard()">Capture current clipboard</button><button class="v12-action" onclick="clearClipboardHistory()">Clear history</button></div><div id="clipboardItems"></div></div>
+    </div>
+
+    <!-- SCREEN 10: QUICK CAMERA -->
+    <div class="screen" id="cameraScreen">
+      <div class="phone-header">
+        <button class="icon-btn" onclick="switchScreen('homeScreen')" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="shade-title">50MP Camera</span>
+        <span style="width: 40px;"></span>
+      </div>
+      <div class="cam-viewfinder">
+        <div class="cam-reticle"></div>
+        <span class="cam-badge">1.0x • Auto HDR</span>
+      </div>
+      <div class="shutter-ring" onclick="showToast('Photo saved to Samsung Gallery')">
+        <div class="shutter-core"></div>
+      </div>
+    </div>
+
+    <div class="folder-modal" id="folderModal" style="display:none" role="dialog" aria-modal="true" aria-label="Manage app folder">
+    <div class="folder-dialog">
+      <div class="shade-title" id="folderModalTitle">New folder</div>
+      <input class="search-box" id="folderNameInput" maxlength="22" placeholder="Folder name" />
+      <div class="folder-choice-list" id="folderChoiceList"></div>
+      <div class="row" style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+        <button class="jot-action" onclick="closeFolderModal()">Cancel</button>
+        <button class="jot-action" id="folderModalSave" onclick="saveFolderModal()">Save folder</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast">Launched</div>
+    <div class="gesture-pill" onclick="switchScreen('homeScreen')" title="Home"></div>
+  </div>
+
+<script>
+  const ICONS = {
+    phone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+    whatsapp: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>`,
+    camera: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5" fill="none"/></svg>`,
+    gpay: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/><path d="m13 9 3 3-3 3"/></svg>`,
+    paytm: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
+    calculator: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="6" y1="4" x2="6" y2="10"/><line x1="3" y1="7" x2="9" y2="7"/><line x1="15" y1="7" x2="21" y2="7"/><line x1="4" y1="15" x2="8" y2="19"/><line x1="8" y1="15" x2="4" y2="19"/><line x1="15" y1="15.5" x2="21" y2="15.5"/><line x1="15" y1="18.5" x2="21" y2="18.5"/></svg>`,
+    chrome: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.8" fill="var(--icon-fill)"/><line x1="21.17" y1="8.2" x2="12" y2="8.2"/><line x1="3.95" y1="6.2" x2="8.6" y2="14"/><line x1="10.88" y1="21.4" x2="15.4" y2="13.8"/></svg>`,
+    calendar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="17" x="3" y="4" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="8.5" cy="15" r="1" fill="currentColor"/><circle cx="12" cy="15" r="1" fill="currentColor"/><circle cx="15.5" cy="15" r="1" fill="currentColor"/></svg>`,
+    clock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="13" x2="15" y2="15"/><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/></svg>`,
+    contacts: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>`,
+    files: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
+    gallery: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L6 18"/></svg>`,
+    maps: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="none"/></svg>`,
+    messages: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v5Z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>`,
+    notes: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><line x1="4" y1="6" x2="10" y2="6"/><line x1="4" y1="10" x2="8" y2="10"/></svg>`,
+    settings: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="var(--bg)"/><circle cx="15" cy="17" r="2.5" fill="var(--bg)"/></svg>`,
+    spotify: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 10c3-1 6.5-.8 9 .5"/><path d="M8.5 13c2.2-.7 4.8-.6 6.8.4"/><path d="M9.5 16c1.5-.4 3.2-.3 4.6.3"/></svg>`,
+    youtube: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>`,
+    gmail: `<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--icon-fill)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+    chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>`
+  };
+
+
+  // ================= CLEAN ANDROID NATIVE BRIDGE (NO RECURSION!) =================
+  const hasNative = () => typeof window.AndroidBridge !== "undefined";
+  let currentThemeMode = localStorage.getItem("minimalui_theme") === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", currentThemeMode === "light" ? "light" : "");
+
+  function toggleAndroidTheme() {
+    currentThemeMode = currentThemeMode === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", currentThemeMode === "light" ? "light" : "");
+    const sub = document.getElementById("themeSettingSub");
+    if (sub) sub.textContent = currentThemeMode === "dark" ? "AMOLED Dark (Battery Saver)" : "Daylight Light";
+    try { localStorage.setItem("minimalui_theme", currentThemeMode); } catch(e) {}
+    if (hasNative()) window.AndroidBridge.setTheme(currentThemeMode);
+  }
+
+
+  let qrStream = null, qrScanLoop = null;
+
+  async function scanUpiQrNative() {
+    const box = document.getElementById("qrScannerBox");
+    const video = document.getElementById("qrVideo");
+    const status = document.getElementById("qrScanStatus");
+    box.style.display = "block";
+    status.textContent = "Starting rear camera...";
+
+    try {
+      if (hasNative() && !window.AndroidBridge.ensureCameraPermission()) {
+        status.textContent = "Allow camera access, then tap Scan again.";
+        return;
+      }
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      video.srcObject = qrStream;
+      await video.play();
+      status.textContent = "Scanning QR code...";
+
+      if ("BarcodeDetector" in window) {
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        qrScanLoop = setInterval(async () => {
+          try {
+            const barcodes = await detector.detect(video);
+            if (barcodes.length > 0) {
+              handleScannedQrText(barcodes[0].rawValue);
+            }
+          } catch (e) {}
+        }, 350);
+      } else {
+        status.textContent = "Camera active — enter UPI ID below or align QR";
+      }
+    } catch (err) {
+      status.textContent = "Camera permission needed (allow Camera in App Settings)";
+    }
+  }
+
+  window.onCameraPermissionResult = function(message) {
+    const status = document.getElementById("qrScanStatus");
+    if (status) status.textContent = message;
+  };
+
+  function handleScannedQrText(raw) {
+    stopQrScanner();
+    let pa = "", pn = "UPI Merchant", am = "";
+    if (raw.toLowerCase().startsWith("upi://")) {
+      try {
+        const url = new URL(raw);
+        pa = url.searchParams.get("pa") || "";
+        pn = url.searchParams.get("pn") || "UPI Merchant";
+        am = url.searchParams.get("am") || "";
+      } catch (e) {}
+    } else if (raw.includes("@")) {
+      pa = raw.trim();
+    }
+    if (pa) {
+      document.getElementById("upiIdField").value = pa;
+      if (am) document.getElementById("upiAmtField").value = am;
+      showToast("Scanned: " + pa);
+      if (hasNative()) {
+        window.AndroidBridge.payUpi(pa, pn, am);
+      }
+    } else {
+      showToast("QR did not contain a valid UPI ID");
+    }
+  }
+
+  function stopQrScanner() {
+    if (qrScanLoop) { clearInterval(qrScanLoop); qrScanLoop = null; }
+    if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+    document.getElementById("qrScannerBox").style.display = "none";
+  }
+
+
+  function payUpiDirect() {
+    const id = document.getElementById("upiIdField").value.trim();
+    const amt = document.getElementById("upiAmtField").value.trim();
+    if (!id || !id.includes("@")) {
+      showToast("Enter a valid UPI ID (e.g. name@okaxis)");
+      return;
+    }
+    if (hasNative()) {
+      window.AndroidBridge.payUpi(id, "UPI Payee", amt);
+    } else {
+      showToast("Paying ₹" + (amt || "0") + " to " + id);
+    }
+  }
+
+  const nativeIconCache = new Map();
+  function appIconMarkup(app, fallbackClass) {
+    if (hasNative() && app && app.pkg && window.AndroidBridge.getAppIcon) {
+      let encoded = nativeIconCache.get(app.pkg);
+      if (encoded === undefined) {
+        try { encoded = window.AndroidBridge.getAppIcon(app.pkg) || ""; } catch (e) { encoded = ""; }
+        nativeIconCache.set(app.pkg, encoded);
+      }
+      if (encoded) return `<div class="${fallbackClass} native-app-icon-wrap"><img class="native-app-icon" loading="lazy" decoding="async" alt="" src="data:image/png;base64,${encoded}"></div>`;
+    }
+    return `<div class="${fallbackClass}">${ICONS[app.icon] || ICONS.files}</div>`;
+  }
+
+  function initNativeInstalledApps() {
+    if (!hasNative()) return;
+    try {
+      const raw = window.AndroidBridge.getInstalledApps();
+      const nativeList = JSON.parse(raw);
+      if (!Array.isArray(nativeList) || nativeList.length === 0) return;
+
+      const normaliseName = value => String(value || "").trim().toLowerCase();
+      const nativeByName = new Map();
+      nativeList.forEach(item => {
+        const key = normaliseName(item.name);
+        if (key && item.pkg && !nativeByName.has(key)) nativeByName.set(key, item);
+      });
+      const alwaysAvailable = new Set(["phone", "camera", "gpay (upi)", "notes", "calculator", "calendar", "clock", "contacts", "files", "gallery", "settings"]);
+      // Do not show decorative entries for apps that are not installed on this device.
+      for (let i = allApps.length - 1; i >= 0; i--) {
+        const key = normaliseName(allApps[i].name);
+        if (!alwaysAvailable.has(key) && !nativeByName.has(key)) allApps.splice(i, 1);
+      }
+      // Attach the actual package to the preconfigured favourites so their icons launch real apps.
+      allApps.forEach(app => {
+        if (app.pkg) return;
+        const match = nativeByName.get(normaliseName(app.name));
+        if (match) app.pkg = match.pkg;
+      });
+
+      const seenNames = new Set(allApps.map(a => normaliseName(a.name)));
+      const seenPkgs = new Set(allApps.map(a => (a.pkg || "").toLowerCase()).filter(Boolean));
+      const savedPkgs = JSON.parse(localStorage.getItem("f13_native_home_pkgs") || "[]");
+
+      nativeList.forEach(item => {
+        const cleanName = (item.name || "").trim();
+        const lowerName = cleanName.toLowerCase();
+        const lowerPkg = (item.pkg || "").toLowerCase();
+        if (!cleanName || !lowerPkg) return;
+        if (seenPkgs.has(lowerPkg) || seenNames.has(lowerName)) return;
+        if (lowerPkg.includes("calculator") || lowerPkg.includes("popupcalculator")) return;
+
+        seenPkgs.add(lowerPkg);
+        seenNames.add(lowerName);
+
+        let iconKey = "files";
+        let cat = "Tools";
+        if (lowerPkg.includes("whatsapp")) { iconKey = "whatsapp"; cat = "Social"; }
+        else if (lowerPkg.includes("chrome") || lowerPkg.includes("browser")) { iconKey = "chrome"; cat = "Tools"; }
+        else if (lowerPkg.includes("gmail") || lowerPkg.includes("gm")) { iconKey = "gmail"; cat = "Social"; }
+        else if (lowerPkg.includes("contacts")) { iconKey = "contacts"; cat = "Social"; }
+        else if (lowerPkg.includes("messaging") || lowerPkg.includes("mms")) { iconKey = "messages"; cat = "Social"; }
+        else if (lowerPkg.includes("gallery") || lowerPkg.includes("photos")) { iconKey = "gallery"; cat = "Media"; }
+        else if (lowerPkg.includes("maps")) { iconKey = "maps"; cat = "Tools"; }
+        else if (lowerPkg.includes("paytm") || lowerPkg.includes("phonepe")) { iconKey = "paytm"; cat = "Finance"; }
+        else if (lowerPkg.includes("spotify") || lowerPkg.includes("music")) { iconKey = "spotify"; cat = "Media"; }
+        else if (lowerPkg.includes("youtube")) { iconKey = "youtube"; cat = "Media"; }
+        else if (lowerPkg.includes("calendar")) { iconKey = "calendar"; cat = "Tools"; }
+
+        const pinToHome = savedPkgs.length > 0
+          ? savedPkgs.includes(item.pkg)
+          : (lowerPkg.includes("whatsapp") || lowerPkg.includes("chrome"));
+
+        allApps.push({
+          name: cleanName,
+          pkg: item.pkg,
+          icon: iconKey,
+          category: cat,
+          onHome: pinToHome,
+          sub: "Installed App",
+          badge: ""
+        });
+      });
+    } catch (e) {}
+  }
+
+  window.onNativeNotificationsUpdated = function(jsonStr) {
+    try {
+      const list = JSON.parse(jsonStr);
+      notifications = list.map((n, i) => {
+        const appName = String(n.appName || "App");
+        const appLower = appName.toLowerCase();
+        const postTime = Number(n.postTime || 0);
+        const age = postTime > 0 ? Math.max(0, Math.floor((Date.now() - postTime) / 60000)) : 0;
+        const timeLabel = age < 1 ? "Now" : age < 60 ? `${age}m` : `${Math.floor(age / 60)}h`;
+        return {
+          id: n.key || i,
+          nativeKey: n.key || "",
+          app: appName,
+          icon: appLower.includes("whatsapp") ? "whatsapp" : (appLower.includes("phone") ? "phone" : (appLower.includes("camera") ? "camera" : "messages")),
+          time: timeLabel,
+          text: [n.title, n.text].filter(Boolean).join(": ")
+        };
+      });
+      notificationAccess = true;
+      refreshNotificationAccess();
+    } catch (e) {}
+  };
+
+  window.onNativeNotificationAccessChanged = function(enabled) {
+    notificationAccess = !!enabled;
+    refreshNotificationAccess();
+  };
+
+  window.onNativeDeviceStats = function(batPct, freeRamGb, totalRamGb) {
+    document.querySelectorAll(".bat-badge").forEach(b => {
+      b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="16" height="10" x="2" y="7" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg> ${batPct}%`;
+    });
+    const pill = document.querySelector(".battery-pill");
+    if (pill) {
+      pill.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg> ${batPct}% • ${freeRamGb} GB free`;
+    }
+    const homeBattery = document.getElementById("homeBatteryWidget");
+    if (homeBattery) homeBattery.textContent = `Battery · ${batPct}%`;
+    const ramSub = document.getElementById("settingsRamSub");
+    if (ramSub) {
+      const used = Math.max(0, totalRamGb - freeRamGb).toFixed(1);
+      ramSub.textContent = `${used} / ${totalRamGb} GB in use · ${freeRamGb} GB available`;
+    }
+  };
+
+  const allApps = [
+    { name: "Phone", icon: "phone", category: "Social", onHome: true, sub: "Dialer & call history", badge: "" },
+    { name: "WhatsApp", icon: "whatsapp", category: "Social", onHome: true, sub: "Messaging", badge: "" },
+    { name: "Camera", icon: "camera", category: "Media", onHome: true, sub: "50MP Exynos Sensor", badge: "" },
+    { name: "GPay (UPI)", icon: "gpay", category: "Finance", onHome: true, sub: "Scan & Quick Pay", badge: "" },
+    { name: "Notes", icon: "notes", category: "Tools", onHome: true, sub: "Saved Scratchpad", badge: "" },
+    { name: "Calculator", icon: "calculator", category: "Tools", onHome: false, sub: "Built-in Utility", badge: "" },
+    { name: "Calendar", icon: "calendar", category: "Tools", onHome: false, sub: "Schedule", badge: "" },
+    { name: "Chrome", icon: "chrome", category: "Tools", onHome: false, sub: "Browser", badge: "" },
+    { name: "Clock", icon: "clock", category: "Tools", onHome: false, sub: "Focus Timer", badge: "" },
+    { name: "Contacts", icon: "contacts", category: "Social", onHome: false, sub: "People", badge: "" },
+    { name: "Files", icon: "files", category: "Tools", onHome: false, sub: "File manager", badge: "" },
+    { name: "Gallery", icon: "gallery", category: "Media", onHome: false, sub: "Photos & Videos", badge: "" },
+    { name: "Maps", icon: "maps", category: "Tools", onHome: false, sub: "Navigation", badge: "" },
+    { name: "Messages", icon: "messages", category: "Social", onHome: false, sub: "SMS & OTPs", badge: "" },
+    { name: "Paytm", icon: "paytm", category: "Finance", onHome: false, sub: "UPI & Wallet", badge: "" },
+    { name: "Settings", icon: "settings", category: "Tools", onHome: false, sub: "Launcher & System", badge: "" },
+    { name: "Spotify", icon: "spotify", category: "Media", onHome: false, sub: "Music", badge: "" },
+    { name: "YouTube", icon: "youtube", category: "Media", onHome: false, sub: "Videos", badge: "" }
+  ];
+
+  // Device lock and biometric authentication stay in Android's trusted system UI.
+  function lockPhone() {
+    openSystemSettings("security");
+    showToast("Android screen-lock settings opened");
+  }
+
+  // WIDGET CAROUSEL
+  let currentWidget = 0;
+
+  // Swipeable Widget Carousel (prevents homeScreen Camera swipe collision)
+  const widgetCarousel = document.querySelector(".widget-carousel");
+  let wStartX = 0;
+  widgetCarousel.addEventListener("touchstart", e => {
+    e.stopPropagation();
+    wStartX = e.touches[0].clientX;
+  }, { passive: true });
+  widgetCarousel.addEventListener("touchend", e => {
+    e.stopPropagation();
+    const diff = wStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 36) {
+      const next = diff > 0 ? (currentWidget + 1) % 3 : (currentWidget + 2) % 3;
+      showWidgetSlide(next);
+    }
+  });
+
+  function showWidgetSlide(idx) {
+    currentWidget = idx;
+    document.querySelectorAll(".widget-slide").forEach((s, i) => s.classList.toggle("active", i === idx));
+    document.querySelectorAll(".w-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+  }
+
+  // WEATHER ANIMATIONS (Starts with Sunny for daytime!)
+  const WEATHER_STATES = [
+    {
+      cond: "Sunny",
+      temp: "25°",
+      sub: "Sample display • not a live forecast",
+      html: `<div class="sun-rays"></div><div class="sun-core"></div>`
+    },
+    {
+      cond: "Strong Winds",
+      temp: "22°",
+      sub: "Sample display • not a live forecast",
+      html: `<div class="wind-lines"><span class="wind-line"></span><span class="wind-line"></span><span class="wind-line"></span></div>`
+    },
+    {
+      cond: "Thunderstorm",
+      temp: "19°",
+      sub: "Sample display • not a live forecast",
+      html: `<svg class="cloud-body" width="38" height="38" viewBox="0 0 24 24" fill="#64748b" stroke="#64748b" stroke-width="1.5"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><div class="rain-drops"><span class="drop"></span><span class="drop"></span></div><svg class="bolt-flash" width="18" height="18" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+    },
+    {
+      cond: "Rain Showers",
+      temp: "21°",
+      sub: "Sample display • not a live forecast",
+      html: `<svg class="cloud-body" width="38" height="38" viewBox="0 0 24 24" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><div class="rain-drops"><span class="drop"></span><span class="drop"></span><span class="drop"></span></div>`
+    },
+    {
+      cond: "Clear Night",
+      temp: "18°",
+      sub: "Sample display • not a live forecast",
+      html: `<div class="moon-wrap"><span class="star-dot s1"></span><span class="star-dot s2"></span><span class="star-dot s3"></span><svg width="30" height="30" viewBox="0 0 24 24" fill="#93c5fd" stroke="#93c5fd" stroke-width="1.5"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>`
+    }
+  ];
+
+  let weatherIdx = 0;
+
+  function renderWeather() {
+    const w = WEATHER_STATES[weatherIdx];
+    document.getElementById("weatherTemp").textContent = w.temp;
+    document.getElementById("weatherCond").textContent = w.cond;
+    document.getElementById("weatherSub").textContent = w.sub;
+    document.getElementById("weatherScene").innerHTML = w.html;
+    document.getElementById("weatherSettingSub").textContent = w.cond;
+  }
+  function weatherGlyph(code, day) {
+    if (code === 0) return `<svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="24" cy="24" r="8"/><path d="M24 3v7M24 38v7M3 24h7M38 24h7M9 9l5 5m20 20 5 5m0-30-5 5M14 34l-5 5"/></svg>`;
+    if (code >= 51 && code <= 82) return `<svg width="46" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 29h24a8 8 0 0 0 0-16 12 12 0 0 0-22-1 9 9 0 0 0-2 17Z"/><path d="m17 34-2 5m12-5-2 5m12-5-2 5"/></svg>`;
+    if (code >= 95) return `<svg width="46" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 28h24a8 8 0 0 0 0-16 12 12 0 0 0-22-1 9 9 0 0 0-2 17Z"/><path d="m26 27-7 10h7l-3 8 10-13h-7l3-5"/></svg>`;
+    return `<svg width="46" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 29h24a8 8 0 0 0 0-16 12 12 0 0 0-22-1 9 9 0 0 0-2 17Z"/><path d="M18 35v7m12-7v7"/></svg>`;
+  }
+  window.onLiveWeather = function(raw) {
+    try {
+      const w = JSON.parse(raw); const labels = {0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Drizzle",53:"Drizzle",55:"Drizzle",61:"Rain",63:"Rain",65:"Heavy rain",71:"Snow",73:"Snow",75:"Snow",80:"Showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
+      document.getElementById("weatherTemp").textContent = `${w.temp}°`; document.getElementById("weatherCond").textContent = labels[w.code] || "Current weather";
+      document.getElementById("weatherSub").textContent = `${w.city} · Feels ${w.feels}° · H:${w.high}° L:${w.low}° · Open-Meteo`;
+      document.getElementById("weatherScene").innerHTML = weatherGlyph(w.code, w.isDay);
+      document.getElementById("weatherSettingSub").textContent = `${w.city} · ${labels[w.code] || "Live"}`;
+      document.getElementById("weatherLocationSub").textContent = `${w.city}, ${w.country}`;
+      try { localStorage.setItem("minimalui_weather_city", w.city); } catch(e) {}
+    } catch(e) {}
+  };
+  window.onLiveWeatherError = function() { document.getElementById("weatherSub").textContent = "Weather unavailable · check city or connection"; };
+  function setWeatherCity() {
+    const city = (prompt("City for live weather", localStorage.getItem("minimalui_weather_city") || "New Delhi") || "").trim();
+    if (!city) return; localStorage.setItem("minimalui_weather_city", city);
+    document.getElementById("weatherLocationSub").textContent = `Loading ${city}…`;
+    if (hasNative()) window.AndroidBridge.refreshWeather(city); else showToast("Live weather is available in the installed APK");
+  }
+  function refreshLiveWeather() {
+    if (!hasNative()) return;
+    try { const cached = window.AndroidBridge.getCachedWeather(); if (cached) window.onLiveWeather(cached); } catch(e) {}
+    const city = localStorage.getItem("minimalui_weather_city") || "New Delhi";
+    if (window.AndroidBridge.refreshWeather) window.AndroidBridge.refreshWeather(city);
+  }
+  function openAmbientDisplay() { if (hasNative() && window.AndroidBridge.openAmbientScreen) window.AndroidBridge.openAmbientScreen(); else showToast("Ambient display is available in the installed APK"); }
+  function refreshDnsProtectionStatus() {
+    const state = document.getElementById("dnsProtectionState");
+    const sub = document.getElementById("dnsProtectionSub");
+    if (state) state.textContent = "Setup";
+    if (sub) sub.textContent = "No VPN or root · configure Android Private DNS";
+  }
+  function openPrivateDnsManager() {
+    if (!hasNative() || !window.AndroidBridge.openPrivateDnsSettings) {
+      showToast("Open Android Settings → Connections → More connection settings → Private DNS");
+      return;
+    }
+    window.AndroidBridge.openPrivateDnsSettings();
+  }
+
+  function cycleWeatherState() {
+    if (hasNative()) { refreshLiveWeather(); showToast("Refreshing live weather"); return; }
+    weatherIdx = (weatherIdx + 1) % WEATHER_STATES.length;
+    renderWeather();
+  }
+
+  // Android owns app-private caches; this shortcut opens the real storage screen.
+  function cleanJunkFiles() {
+    openSystemSettings("storage");
+    showToast("Android storage settings opened");
+  }
+
+  function refreshStorageStats() {
+    if (!hasNative()) return;
+    try {
+      const stats = JSON.parse(window.AndroidBridge.getStorageStats());
+      document.getElementById("storageUsedText").textContent = `${stats.usedGb} GB used / ${stats.totalGb} GB`;
+      document.getElementById("storageFreeText").textContent = `${stats.availableGb} GB available`;
+      document.getElementById("storageDetailText").textContent = `${stats.percentUsed}% of the data partition is in use`;
+      document.getElementById("storageUsedBar").style.width = `${stats.percentUsed}%`;
+    } catch (e) {
+      document.getElementById("storageUsedText").textContent = "Storage details unavailable";
+      document.getElementById("storageDetailText").textContent = "Open Android storage settings for the full breakdown.";
+    }
+  }
+
+  // JOT DOWN + NOTES APP
+  let savedNotes = [];
+
+  function persistNotes() {
+    try { localStorage.setItem("minimalui_notes_v8", JSON.stringify(savedNotes)); } catch (e) {}
+  }
+
+  function restoreNotes() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("minimalui_notes_v8") || "[]");
+      savedNotes = Array.isArray(parsed) ? parsed.filter(n => n && typeof n.text === "string").slice(0, 100) : [];
+    } catch (e) { savedNotes = []; }
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function saveJot() {
+    try { localStorage.setItem("f13_jot_v7", document.getElementById("jotInput").value); } catch (e) {}
+  }
+
+  function loadJot() {
+    try {
+      const val = localStorage.getItem("f13_jot_v7");
+      if (val) document.getElementById("jotInput").value = val;
+    } catch (e) {}
+  }
+
+  function pinJotToNotes() {
+    const val = document.getElementById("jotInput").value.trim();
+    if (!val) { showToast("Type something to save"); return; }
+    savedNotes.unshift({ text: val, time: "Just now" });
+    persistNotes();
+    document.getElementById("jotInput").value = "";
+    saveJot();
+    renderNotes();
+    showToast("Saved to Minimal Notes");
+  }
+
+  function clearJot() {
+    document.getElementById("jotInput").value = "";
+    saveJot();
+    showToast("Cleared");
+  }
+
+  function renderNotes() {
+    const list = document.getElementById("notesList");
+    list.innerHTML = "";
+    savedNotes.forEach((n, idx) => {
+      const div = document.createElement("div");
+      div.className = "note-item";
+      div.innerHTML = `
+        <div>
+          <div class="note-item-text">${escapeHtml(n.text)}</div>
+          <div class="note-item-time">${escapeHtml(n.time || "Saved")}</div>
+        </div>
+        <button class="note-del" onclick="deleteNote(${idx})" title="Delete">✕</button>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function addNewNote() {
+    const input = document.getElementById("newNoteInput");
+    const val = input.value.trim();
+    if (!val) return;
+    savedNotes.unshift({ text: val, time: "Just now" });
+    persistNotes();
+    input.value = "";
+    renderNotes();
+  }
+
+  function deleteNote(idx) {
+    savedNotes.splice(idx, 1);
+    persistNotes();
+    renderNotes();
+  }
+
+  // FOCUS TIMER
+  let timerSeconds = 25 * 60, timerTotal = 25 * 60, timerInterval = null, timerEndAt = 0;
+
+  function updateTimerDisplay() {
+    if (timerEndAt > 0) timerSeconds = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const secs = String(timerSeconds % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+    if (timerEndAt > 0 && timerSeconds === 0) {
+      clearInterval(timerInterval); timerInterval = null; timerEndAt = 0;
+      document.getElementById("timerStartBtn").textContent = "Start";
+      showToast("Focus session complete!");
+    }
+  }
+
+  function setTimerMinutes(mins, btn) {
+    clearInterval(timerInterval); timerInterval = null; timerEndAt = 0;
+    document.getElementById("timerStartBtn").textContent = "Start";
+    timerSeconds = mins * 60; timerTotal = mins * 60;
+    document.querySelectorAll(".timer-presets .f-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    updateTimerDisplay();
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById("timerStartBtn");
+    if (timerInterval) {
+      updateTimerDisplay();
+      clearInterval(timerInterval); timerInterval = null; timerEndAt = 0;
+      btn.textContent = "Resume";
+    } else {
+      timerEndAt = Date.now() + timerSeconds * 1000;
+      btn.textContent = "Pause";
+      updateTimerDisplay();
+      timerInterval = setInterval(updateTimerDisplay, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval); timerInterval = null; timerEndAt = 0;
+    timerSeconds = timerTotal;
+    document.getElementById("timerStartBtn").textContent = "Start";
+    updateTimerDisplay();
+  }
+
+  window.onLauncherResumed = function() { updateTimerDisplay(); refreshStorageStats(); refreshLiveWeather(); refreshDnsProtectionStatus(); refreshMediaWidget(); if(document.getElementById("batteryScreen").classList.contains("active")) refreshBatteryDashboard(); };
+
+  // CLOCK & SPEEDOMETER
+  function updateClockAndSpeed() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const timeStr = `${hh}:${mm}`;
+    document.getElementById("clockDisplay").textContent = timeStr;
+    document.getElementById("sbTime").textContent = timeStr;
+
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    document.getElementById("dateDisplay").textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+    document.getElementById("sbDate").textContent = `${now.getDate()} ${months[now.getMonth()]}`;
+    const calendarWidget=document.getElementById("homeCalendarWidget");if(calendarWidget)calendarWidget.textContent=`${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+  }
+
+
+  // CALL LOGS & CONTACTS
+  // Call history and contacts remain in Android's default Phone/Contacts apps.
+  // This launcher deliberately avoids READ_CALL_LOG and READ_CONTACTS permissions.
+  let callLogs = [];
+  const contacts = [];
+
+  let callFilter = "all";
+
+  // NOTIFICATIONS
+  let notifications = [];
+  let notificationAccess = false;
+
+  function refreshNotificationAccess() {
+    if (hasNative()) {
+      try { notificationAccess = !!window.AndroidBridge.hasNotificationAccess(); } catch (e) { notificationAccess = false; }
+    }
+    const label = document.getElementById("notifStatusLabel");
+    const button = document.getElementById("notifAccessButton");
+    const setting = document.getElementById("notificationAccessSub");
+    if (label) label.textContent = notificationAccess ? `Notifications · ${notifications.length}` : "Notifications unavailable";
+    if (button) button.textContent = notificationAccess ? "Manage access" : "Enable access";
+    if (setting) setting.textContent = notificationAccess ? "Connected · live notifications enabled" : "Tap to grant access and show real notifications";
+    renderNotifications();
+  }
+
+  function openNotificationAccessSettings() {
+    if (hasNative()) window.AndroidBridge.openSystemSettings("notifications");
+    else showToast("Notification access is available in the Android app");
+  }
+
+  function openSystemSettings(page) {
+    if (hasNative()) window.AndroidBridge.openSystemSettings(page);
+    else showToast("Android system settings shortcut");
+  }
+
+  let performanceMode = true;
+  function applyPerformanceMode() {
+    document.documentElement.classList.toggle("performance-mode", performanceMode);
+    const tile = document.getElementById("performanceTile");
+    const label = document.getElementById("performanceLabel");
+    const setting = document.getElementById("performanceSettingState");
+    const sub = document.getElementById("performanceSettingSub");
+    if (tile) tile.classList.toggle("on", performanceMode);
+    if (label) label.textContent = performanceMode ? "Low Power On" : "Low Power Off";
+    if (setting) setting.textContent = performanceMode ? "On" : "Off";
+    if (sub) sub.textContent = performanceMode ? "Animations and visual effects reduced" : "Standard launcher animations enabled";
+  }
+
+  function togglePerformanceMode() {
+    performanceMode = !performanceMode;
+    try { localStorage.setItem("minimalui_low_power_v8", performanceMode ? "1" : "0"); } catch (e) {}
+    applyPerformanceMode();
+    showToast(performanceMode ? "Low-power interface enabled" : "Standard visuals enabled");
+  }
+
+  function adjustVolume(val) {
+    document.getElementById("volVal").textContent = val + "%";
+    if (hasNative()) window.AndroidBridge.setMediaVolume(Number(val));
+  }
+
+  function renderNotifications() {
+    const list = document.getElementById("notifList");
+    const pip = document.getElementById("notifPip");
+    if (!list || !pip) return;
+    list.innerHTML = "";
+    pip.style.display = notifications.length > 0 ? "inline-block" : "none";
+
+    if (!notificationAccess) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-secondary);font-size:12px;margin:30px 18px;line-height:1.5">Grant notification access to display and manage your Android notifications here.</div>`;
+      return;
+    }
+    if (notifications.length === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--text-secondary);font-size:13px;margin-top:36px">No active notifications</div>`;
+      return;
+    }
+
+    let lastAppGroup = "";
+    notifications.forEach((n) => {
+      if (n.app !== lastAppGroup) { const group=document.createElement("div");group.className="v12-notif-group";group.textContent=n.app||"App";list.appendChild(group);lastAppGroup=n.app; }
+      const card = document.createElement("div");
+      card.className = "notif-card";
+      const icon = document.createElement("div");
+      icon.className = "notif-icon";
+      icon.innerHTML = ICONS[n.icon] || ICONS.messages;
+      const content = document.createElement("div");
+      content.className = "notif-content";
+      const header = document.createElement("div");
+      header.className = "notif-header";
+      const app = document.createElement("span");
+      app.textContent = n.app || "App";
+      const time = document.createElement("span");
+      time.textContent = n.time || "Now";
+      header.append(app, time);
+      const body = document.createElement("div");
+      body.className = "notif-body";
+      body.textContent = n.text || "Notification";
+      content.append(header, body);
+      card.append(icon, content);
+
+      let startX = 0, currentX = 0, isDragging = false;
+      const onStart = (clientX) => { startX = clientX; currentX = 0; isDragging = true; card.classList.add("dragging"); };
+      const onMove = (clientX) => {
+        if (!isDragging) return;
+        currentX = clientX - startX;
+        card.style.transform = `translateX(${currentX}px)`;
+        card.style.opacity = String(Math.max(0.15, 1 - Math.abs(currentX) / 220));
+      };
+      const removeLocal = () => {
+        notifications = notifications.filter(item => item.id !== n.id);
+        renderNotifications();
+      };
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove("dragging");
+        if (Math.abs(currentX) > 85) {
+          card.style.transform = `translateX(${currentX > 0 ? 360 : -360}px)`;
+          card.style.opacity = "0";
+          if (hasNative() && n.nativeKey) window.AndroidBridge.dismissNotification(n.nativeKey);
+          removeLocal();
+        } else if (Math.abs(currentX) < 8) {
+          if (hasNative() && n.nativeKey) {
+            window.AndroidBridge.openNotification(n.nativeKey);
+          }
+        } else {
+          card.style.transform = "translateX(0px)";
+          card.style.opacity = "1";
+        }
+      };
+      card.addEventListener("touchstart", e => { e.stopPropagation(); onStart(e.touches[0].clientX); }, { passive: true });
+      card.addEventListener("touchmove", e => { if (!isDragging) return; e.stopPropagation(); onMove(e.touches[0].clientX); }, { passive: true });
+      card.addEventListener("touchend", e => { e.stopPropagation(); onEnd(); });
+      card.addEventListener("mousedown", e => {
+        e.stopPropagation();
+        onStart(e.clientX);
+        const mouseMoveHandler = ev => onMove(ev.clientX);
+        const mouseUpHandler = () => {
+          window.removeEventListener("mousemove", mouseMoveHandler);
+          window.removeEventListener("mouseup", mouseUpHandler);
+          onEnd();
+        };
+        window.addEventListener("mousemove", mouseMoveHandler);
+        window.addEventListener("mouseup", mouseUpHandler);
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function clearNotifications() {
+    if (hasNative() && notificationAccess) window.AndroidBridge.clearAllNotifications();
+    notifications = [];
+    renderNotifications();
+    showToast(notificationAccess ? "Notifications cleared" : "No notification access");
+  }
+
+  // HOME SCREEN & LAUNCHER APPS
+  function renderHome() {
+    const list = document.getElementById("pinnedList");
+    list.innerHTML = "";
+    const hiddenByFocus = focusMode ? readStringSet("minimalui_focus_apps") : new Set();
+    const hiddenApps = readStringSet("minimalui_hidden_apps");
+    const selectedApps = allApps.filter(a => a.onHome && !hiddenByFocus.has(a.pkg) && !hiddenApps.has(a.pkg));
+    document.getElementById("homeAppsCountSub").textContent = `${selectedApps.length} apps selected`;
+
+    selectedApps.forEach((app, idx) => {
+      const row = document.createElement("div");
+      row.className = "app-row";
+      row.style.animationDelay = `${idx * 0.03}s`;
+      const badgeHtml = app.badge ? `<span class="badge-pill">${app.badge}</span>` : `<span class="app-chevron">${ICONS.chevron}</span>`;
+      row.innerHTML = `
+        ${appIconMarkup(app, "app-icon-box")}
+        <div class="app-info">
+          <div class="app-title">${app.name}</div>
+          <div class="app-sub">${app.sub}</div>
+        </div>
+        ${badgeHtml}
+      `;
+      row.onclick = () => launchAppByName(app.name);
+      list.appendChild(row);
+    });
+  }
+
+  // User folders are local-only and store package names, never duplicate app records.
+  function readCustomFolders() { try { const x = JSON.parse(localStorage.getItem("minimalui_user_folders") || "[]"); return Array.isArray(x) ? x.slice(0,8) : []; } catch(e) { return []; } }
+  function saveCustomFolders(items) { try { localStorage.setItem("minimalui_user_folders", JSON.stringify(items.slice(0,8))); } catch(e) {} }
+  function renderHomeFolders() {
+    const host = document.getElementById("homeFolderStrip"); if (!host) return;
+    const folders = [
+      { name: "Essentials", category: "Tools" }, { name: "Social", category: "Social" },
+      { name: "Media", category: "Media" }, { name: "Finance", category: "Finance" }
+    ];
+    host.innerHTML = "";
+    folders.forEach(folder => {
+      const count = allApps.filter(app => app.category === folder.category).length;
+      const tile = document.createElement("button"); tile.className = "home-folder"; tile.type = "button";
+      tile.innerHTML = `<span class="home-folder-glyph" aria-hidden="true"></span><span class="home-folder-name">${folder.name}</span><span class="home-folder-count">${count} apps</span>`;
+      tile.addEventListener("click", () => openAppFolder(folder.category)); host.appendChild(tile);
+    });
+    readCustomFolders().forEach(folder => {
+      const count = allApps.filter(app => folder.packages.includes(app.pkg)).length;
+      const tile = document.createElement("button"); tile.className = "home-folder"; tile.type = "button";
+      tile.innerHTML = `<span class="home-folder-glyph" aria-hidden="true"></span><span class="home-folder-name"></span><span class="home-folder-count">${count} apps</span>`;
+      tile.querySelector(".home-folder-name").textContent = folder.name;
+      tile.addEventListener("click", () => openCustomFolder(folder));
+      host.appendChild(tile);
+    });
+    const add = document.createElement("button"); add.className = "home-folder create-folder"; add.type = "button";
+    add.innerHTML = `<span class="home-folder-glyph" aria-hidden="true">+</span><span class="home-folder-name">New folder</span><span class="home-folder-count">Create</span>`;
+    add.addEventListener("click", createCustomFolder); host.appendChild(add);
+  }
+  let folderModalMode = "create";
+  let folderPendingApp = null;
+  function createCustomFolder() {
+    folderModalMode = "create"; folderPendingApp = null;
+    document.getElementById("folderModalTitle").textContent = "Create app folder";
+    document.getElementById("folderModalSave").textContent = "Create folder";
+    document.getElementById("folderNameInput").style.display = "block";
+    document.getElementById("folderNameInput").value = "";
+    const list = document.getElementById("folderChoiceList"); list.innerHTML = "";
+    allApps.filter(a=>a.pkg).sort((a,b)=>a.name.localeCompare(b.name)).forEach(app=>{
+      const label=document.createElement("label"); label.className="folder-choice";
+      const input=document.createElement("input"); input.type="checkbox"; input.value=app.pkg;
+      const span=document.createElement("span"); span.textContent=app.name;
+      label.append(input,span); list.appendChild(label);
+    });
+    document.getElementById("folderModal").style.display="flex";
+  }
+  function assignAppToFolder(app) {
+    if (!app.pkg) { showToast("Only installed apps can be added to folders"); return; }
+    const folders = readCustomFolders(); if (!folders.length) { showToast("Create a folder first"); return; }
+    folderModalMode = "assign"; folderPendingApp = app;
+    document.getElementById("folderModalTitle").textContent = `Add ${app.name} to folder`;
+    document.getElementById("folderModalSave").textContent = "Done";
+    document.getElementById("folderNameInput").style.display = "none";
+    const list=document.getElementById("folderChoiceList"); list.innerHTML="";
+    folders.forEach(folder=>{
+      const label=document.createElement("label"); label.className="folder-choice";
+      const input=document.createElement("input"); input.type="radio"; input.name="targetFolder"; input.value=folder.id;
+      const span=document.createElement("span"); span.textContent=folder.name;
+      label.append(input,span); list.appendChild(label);
+    });
+    document.getElementById("folderModal").style.display="flex";
+  }
+  function saveFolderModal() {
+    const folders=readCustomFolders();
+    if(folderModalMode==="assign") {
+      const selected=document.querySelector('input[name="targetFolder"]:checked');
+      if(!selected) { closeFolderModal(); return; }
+      const target=folders.find(f=>f.id===selected.value);
+      if(target && folderPendingApp && !target.packages.includes(folderPendingApp.pkg)) target.packages.push(folderPendingApp.pkg);
+      saveCustomFolders(folders); renderHomeFolders(); closeFolderModal(); showToast("App added to folder"); return;
+    }
+    const name=(document.getElementById("folderNameInput").value||"").trim().slice(0,22);
+    const packages=Array.from(document.querySelectorAll("#folderChoiceList input[type=checkbox]:checked")).map(x=>x.value);
+    if(!name || !packages.length) { showToast("Enter a name and select at least one app"); return; }
+    if(folders.length>=8) { showToast("Maximum of 8 custom folders"); return; }
+    folders.push({id:String(Date.now()),name,packages:[...new Set(packages)]});
+    saveCustomFolders(folders); renderHomeFolders(); closeFolderModal(); showToast("Folder created");
+  }
+  function closeFolderModal() { document.getElementById("folderModal").style.display="none"; folderPendingApp=null; }
+  function openCustomFolder(folder) {
+    customFolderFilter = folder.packages.slice(); activeCategory = "All";
+    switchScreen("drawerScreen"); document.getElementById("searchInput").value = "";
+    renderDrawer(); showToast(folder.name);
+  }
+
+  function openAppFolder(category) {
+    customFolderFilter = null;
+    activeCategory = category;
+    switchScreen("drawerScreen");
+    document.querySelectorAll("#catChips .chip").forEach(chip => {
+      chip.classList.toggle("active", (chip.getAttribute("onclick") || "").includes("'" + category + "'"));
+    });
+    renderDrawer();
+  }
+
+  function launchAppByName(name) {
+    if (name === "Phone") { if (hasNative()) window.AndroidBridge.openSystemSettings("dialer"); else switchScreen("phoneScreen"); return; }
+    if (name === "Camera") { if (hasNative()) window.AndroidBridge.launchCamera(); else switchScreen("cameraScreen"); return; }
+    if (name === "Settings") { switchScreen("settingsScreen"); return; }
+    if (name === "Calculator") { switchScreen("calcScreen"); return; }
+    if (name === "Notes") { switchScreen("notesScreen"); return; }
+    if (name === "Clock") { if (hasNative()) window.AndroidBridge.launchSystemApp("clock"); else switchScreen("clockScreen"); return; }
+    if (name === "Calendar") { if (hasNative()) window.AndroidBridge.launchSystemApp("calendar"); else showToast("Calendar shortcut"); return; }
+    if (name === "Contacts") { if (hasNative()) window.AndroidBridge.launchSystemApp("contacts"); else showToast("Contacts shortcut"); return; }
+    if (name === "Gallery") { if (hasNative()) window.AndroidBridge.launchSystemApp("gallery"); else showToast("Gallery shortcut"); return; }
+    if (name === "GPay (UPI)") { switchScreen("upiScreen"); return; }
+    if (name === "Files") { if (hasNative()) window.AndroidBridge.openFiles(); else switchScreen("filesScreen"); return; }
+    const appObj = allApps.find(a => a.name === name);
+    if (hasNative() && appObj && appObj.pkg) {
+      window.AndroidBridge.launchApp(appObj.pkg);
+      switchScreen("homeScreen");
+      return;
+    }
+    showToast(`Opening ${name}`);
+  }
+
+  // APP DRAWER
+  let activeCategory = "All";
+
+  function setCategory(cat, btn) {
+    customFolderFilter = null;
+    activeCategory = cat;
+    document.querySelectorAll("#catChips .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderDrawer();
+  }
+
+  function onSearchInput() {
+    const val = document.getElementById("searchInput").value;
+    document.getElementById("clearSearchBtn").style.display = val.length > 0 ? "block" : "none";
+    renderDrawer();
+  }
+
+  function clearSearch() {
+    const input = document.getElementById("searchInput");
+    input.value = "";
+    document.getElementById("clearSearchBtn").style.display = "none";
+    input.blur();
+    renderDrawer();
+  }
+
+  let customFolderFilter = null;
+  function renderDrawer() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const list = document.getElementById("allAppsList");
+    list.innerHTML = "";
+
+    const hidden = readStringSet("minimalui_hidden_apps");
+    const showHidden = localStorage.getItem("minimalui_show_hidden") === "1";
+    const sortMode = document.getElementById("drawerSort")?.value || "az";
+    allApps
+      .filter(a => customFolderFilter ? customFolderFilter.includes(a.pkg || "") : (activeCategory === "All" || a.category === activeCategory))
+      .filter(a => showHidden ? hidden.has(a.pkg) : !hidden.has(a.pkg))
+      .filter(a => !(focusMode && readStringSet("minimalui_focus_apps").has(a.pkg)))
+      .filter(a => a.name.toLowerCase().includes(query))
+      .sort((a, b) => sortMode === "za" ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name))
+      .forEach(app => {
+        const row = document.createElement("div");
+        row.className = "drawer-row";
+        row.setAttribute("data-letter", app.name[0].toUpperCase());
+        row.innerHTML = `
+          ${appIconMarkup(app, "drawer-icon-sm")}
+          <div class="drawer-app-meta">
+            <div class="drawer-app-name">${app.name}</div>
+            <div class="drawer-app-cat">${app.category}</div>
+          </div>
+        `;
+        row.onclick = () => launchAppByName(app.name);
+        row.addEventListener("contextmenu", event => { event.preventDefault(); assignAppToFolder(app); });
+        list.appendChild(row);
+      });
+  }
+
+  function buildAlphaBar() {
+    const letters = ["A", "C", "F", "G", "M", "N", "P", "S", "W", "Y"];
+    const bar = document.getElementById("alphaBar");
+    bar.innerHTML = "";
+    letters.forEach(letter => {
+      const span = document.createElement("span");
+      span.textContent = letter;
+      span.onclick = () => {
+        const target = document.querySelector(`.drawer-row[data-letter="${letter}"]`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      bar.appendChild(span);
+    });
+  }
+
+  function handleSearchKey(e) {
+    if (e.key === "Enter") {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const match = allApps.find(a => a.name.toLowerCase().includes(query));
+      if (match) { document.getElementById("searchInput").blur(); launchAppByName(match.name); }
+    }
+  }
+
+  // SETTINGS -> HOME SCREEN APPS SELECTOR
+  function openHomeAppsSelector() {
+    document.getElementById("settingsMainList").style.display = "none";
+    const checklist = document.getElementById("homeAppsChecklist");
+    checklist.style.display = "flex";
+    checklist.innerHTML = `
+      <div class="settings-card" onclick="closeHomeAppsSelector()" style="margin-bottom:4px;">
+        <div class="s-card-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="s-card-title">Done Selecting Home Apps</span>
+        </div>
+      </div>
+    `;
+
+    allApps.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(app => {
+      const row = document.createElement("div");
+      row.className = "check-row";
+      row.innerHTML = `
+        <div class="check-left">
+          ${appIconMarkup(app, "drawer-icon-sm")}
+          <span>${app.name}</span>
+        </div>
+        <div class="toggle-switch ${app.onHome ? "on" : ""}">
+          <div class="toggle-knob"></div>
+        </div>
+      `;
+      row.onclick = () => {
+        app.onHome = !app.onHome;
+        row.querySelector(".toggle-switch").classList.toggle("on", app.onHome);
+        initNativeInstalledApps();
+  renderHome();
+      };
+      checklist.appendChild(row);
+    });
+  }
+
+  function closeHomeAppsSelector() {
+    document.getElementById("homeAppsChecklist").style.display = "none";
+    document.getElementById("settingsMainList").style.display = "flex";
+  }
+
+  // BUILT-IN CALCULATOR
+  let calcCurrent = "0", calcPrev = "", calcOp = null;
+
+  function buildCalculator() {
+    const buttons = [
+      ["C", "op"], ["(", "op"], [")", "op"], ["÷", "op"],
+      ["7", ""], ["8", ""], ["9", ""], ["×", "op"],
+      ["4", ""], ["5", ""], ["6", ""], ["−", "op"],
+      ["1", ""], ["2", ""], ["3", ""], ["+", "op"],
+      ["0", ""], [".", ""], ["⌫", "op"], ["=", "eq"]
+    ];
+    const grid = document.getElementById("calcGrid");
+    grid.innerHTML = "";
+    buttons.forEach(([label, cls]) => {
+      const btn = document.createElement("button");
+      btn.className = "calc-btn " + cls;
+      btn.textContent = label;
+      btn.onclick = () => handleCalcInput(label);
+      grid.appendChild(btn);
+    });
+  }
+
+  function handleCalcInput(val) {
+    if (val === "C") { calcCurrent = "0"; calcPrev = ""; calcOp = null; }
+    else if (val === "⌫") { calcCurrent = calcCurrent.length > 1 ? calcCurrent.slice(0, -1) : "0"; }
+    else if (["+", "−", "×", "÷"].includes(val)) { calcPrev = calcCurrent; calcOp = val; calcCurrent = "0"; }
+    else if (val === "=") {
+      if (calcOp && calcPrev !== "") {
+        const a = parseFloat(calcPrev), b = parseFloat(calcCurrent);
+        let res = 0;
+        if (calcOp === "+") res = a + b;
+        else if (calcOp === "−") res = a - b;
+        else if (calcOp === "×") res = a * b;
+        else if (calcOp === "÷") res = b !== 0 ? a / b : "Error";
+        calcCurrent = String(typeof res === "number" ? Math.round(res * 100000) / 100000 : res);
+        calcPrev = ""; calcOp = null;
+      }
+    } else if (!["(", ")"].includes(val)) {
+      if (val === "." && calcCurrent.includes(".")) return;
+      calcCurrent = calcCurrent === "0" && val !== "." ? val : calcCurrent + val;
+    }
+    document.getElementById("calcExpr").textContent = calcOp ? `${calcPrev} ${calcOp}` : "";
+    document.getElementById("calcVal").textContent = calcCurrent;
+  }
+
+  // PHONE APP
+  let dialNumber = "";
+
+  function switchPhoneTab(tab) {
+    document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".phone-panel").forEach(p => p.classList.remove("active"));
+    if (tab === "recents") { document.getElementById("tabRecents").classList.add("active"); document.getElementById("panelRecents").classList.add("active"); }
+    else if (tab === "contacts") { document.getElementById("tabContacts").classList.add("active"); document.getElementById("panelContacts").classList.add("active"); }
+    else { document.getElementById("tabKeypad").classList.add("active"); document.getElementById("panelKeypad").classList.add("active"); }
+  }
+
+  function setCallFilter(type, btn) {
+    callFilter = type;
+    document.querySelectorAll(".filter-pills .f-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderCallLogs();
+  }
+
+  function openCallDetails(idx) {
+    const c = callLogs[idx];
+    if (!c) return;
+    if (c.type === "missed") {
+      c.type = "incoming";
+      const remaining = callLogs.filter(x => x.type === "missed").length;
+      const phoneApp = allApps.find(a => a.name === "Phone");
+      if (phoneApp) {
+        phoneApp.badge = remaining > 0 ? String(remaining) : "";
+        phoneApp.sub = remaining > 0 ? `${remaining} missed calls` : "No missed calls";
+      }
+      const dockBadge = document.getElementById("missedDockBadge");
+      if (dockBadge) {
+        dockBadge.style.display = remaining > 0 ? "flex" : "none";
+        dockBadge.textContent = String(remaining);
+      }
+      renderHome();
+      renderCallLogs();
+    }
+    const sheet = document.getElementById("callDetailSheet");
+    sheet.style.display = "block";
+    document.getElementById("cdName").textContent = c.name;
+    document.getElementById("cdMeta").innerHTML = `Number: <b>${c.number}</b><br>Type: ${c.type.toUpperCase()} • ${c.time} • ${c.sim}<br>Duration: ${c.duration || "00:42"}`;
+    document.getElementById("cdCallBtn").onclick = () => {
+      if (hasNative()) window.AndroidBridge.dialNumber(c.number);
+      showToast(`Calling ${c.name}...`);
+    };
+    document.getElementById("cdDelBtn").onclick = () => {
+      callLogs.splice(idx, 1);
+      sheet.style.display = "none";
+      renderCallLogs();
+      showToast("Call deleted");
+    };
+  }
+
+  function renderCallLogs() {
+    const list = document.getElementById("callLogList");
+    list.innerHTML = "";
+    const missedCount = callLogs.filter(c => c.type === "missed").length;
+    document.getElementById("filterMissedCalls").textContent = `Missed (${missedCount})`;
+    if (callLogs.length === 0) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "padding:28px 18px;text-align:center;color:var(--text-secondary);font-size:12px;line-height:1.6";
+      empty.textContent = "Call history is kept by your Phone app. Open it to view recent and missed calls.";
+      list.appendChild(empty);
+      const button = document.createElement("button");
+      button.className = "add-note-btn";
+      button.textContent = "Open Phone app";
+      button.onclick = () => hasNative() ? window.AndroidBridge.openSystemSettings("dialer") : showToast("Open your device Phone app");
+      list.appendChild(button);
+      return;
+    }
+
+    callLogs.forEach((c, idx) => {
+      if (callFilter === "missed" && c.type !== "missed") return;
+      const row = document.createElement("div");
+      row.className = "call-row";
+      row.style.cursor = "pointer";
+      const arrowSvg = c.type === "missed"
+        ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m17 7-10 10"/><path d="M17 17H7V7"/></svg>`
+        : c.type === "incoming"
+        ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>`
+        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`;
+
+      row.innerHTML = `
+        <div class="call-left">
+          <div class="call-type-icon ${c.type}">${arrowSvg}</div>
+          <div>
+            <div class="call-name ${c.type === "missed" ? "missed-text" : ""}">${c.name}</div>
+            <div class="call-meta">${c.type.toUpperCase()} • ${c.time} • Tap for details</div>
+          </div>
+        </div>
+        <button class="call-back-btn" title="Call back">${ICONS.phone}</button>
+      `;
+      row.onclick = () => openCallDetails(idx);
+      row.querySelector(".call-back-btn").onclick = (e) => {
+        e.stopPropagation();
+        if (hasNative()) window.AndroidBridge.dialNumber(c.number);
+        showToast(`Calling ${c.name} (${c.sim})...`);
+      };
+      list.appendChild(row);
+    });
+  }
+
+  function clearMissedCalls() {
+    if (hasNative()) window.AndroidBridge.openSystemSettings("dialer");
+    else showToast("Open your device Phone app to manage call history");
+  }
+
+  function renderContacts() {
+    const list = document.getElementById("contactsList");
+    list.innerHTML = "";
+    if (contacts.length === 0) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "padding:28px 18px;text-align:center;color:var(--text-secondary);font-size:12px;line-height:1.6";
+      empty.textContent = "Your saved contacts stay in Android Contacts. MinimalUI does not read or copy your address book.";
+      list.appendChild(empty);
+      const button = document.createElement("button");
+      button.className = "add-note-btn";
+      button.textContent = "Open Contacts";
+      button.onclick = () => hasNative() ? window.AndroidBridge.launchSystemApp("contacts") : showToast("Open your device Contacts app");
+      list.appendChild(button);
+      return;
+    }
+    contacts.forEach(ct => {
+      const row = document.createElement("div");
+      row.className = "call-row";
+      row.innerHTML = `
+        <div class="call-left">
+          <div class="call-type-icon">${ICONS.contacts}</div>
+          <div>
+            <div class="call-name">${ct.name}</div>
+            <div class="call-meta">${ct.number}</div>
+          </div>
+        </div>
+        <button class="call-back-btn" title="Call">${ICONS.phone}</button>
+      `;
+      row.querySelector(".call-back-btn").onclick = () => showToast(`Calling ${ct.name}...`);
+      list.appendChild(row);
+    });
+  }
+
+  function buildDialer() {
+    const keys = [
+      ["1", ""], ["2", "ABC"], ["3", "DEF"],
+      ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
+      ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
+      ["*", ""], ["0", "+"], ["#", ""]
+    ];
+    const grid = document.getElementById("dialGrid");
+    grid.innerHTML = "";
+    keys.forEach(([num, sub]) => {
+      const btn = document.createElement("button");
+      btn.className = "dial-key";
+      btn.innerHTML = `${num}<span>${sub || "&nbsp;"}</span>`;
+      btn.onclick = () => {
+        if (dialNumber.length < 15) { dialNumber += num; document.getElementById("dialDisplay").textContent = dialNumber; }
+      };
+      grid.appendChild(btn);
+    });
+  }
+
+  function delDigit() {
+    dialNumber = dialNumber.slice(0, -1);
+    document.getElementById("dialDisplay").textContent = dialNumber;
+  }
+
+  function placeCall() {
+    if (!dialNumber) { showToast("Enter a number first"); return; }
+    const number = dialNumber;
+    if (hasNative()) {
+      window.AndroidBridge.dialNumber(number);
+      showToast("Opening the Phone app. Confirm the call there.");
+    } else {
+      showToast("Open your device Phone app to place this call");
+    }
+    dialNumber = "";
+    document.getElementById("dialDisplay").textContent = "";
+  }
+
+  // MINIMALUI v12: user-driven local tools. No polling services or clipboard monitoring.
+  function readStringSet(key){try{return new Set(JSON.parse(localStorage.getItem(key)||"[]"))}catch(e){return new Set()}}
+  function writeStringSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]))}catch(e){}}
+  let focusMode = localStorage.getItem("minimalui_focus_enabled") === "1";
+  function toggleFocusMode(){
+    if(!focusMode && !readStringSet("minimalui_focus_apps").size){
+      const names=(prompt("Enter app names to hide during Focus mode, separated by commas", "Instagram, Facebook, YouTube")||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+      if(names.length){const pkgs=allApps.filter(a=>names.some(n=>a.name.toLowerCase().includes(n))).map(a=>a.pkg);writeStringSet("minimalui_focus_apps",new Set(pkgs));}
+    }
+    focusMode=!focusMode;localStorage.setItem("minimalui_focus_enabled",focusMode?"1":"0");
+    const label=focusMode?"On":"Off";const state=document.getElementById("focusSettingState");if(state)state.textContent=label;
+    const sub=document.getElementById("focusSettingSub");if(sub)sub.textContent=focusMode?"Selected apps hidden from MinimalUI":"Hide selected apps from this launcher";
+    const tile=document.getElementById("focusTile");if(tile)tile.textContent=focusMode?"Focus mode · On":"Focus mode";
+    renderHome();renderDrawer();showToast(focusMode?"Focus mode enabled in MinimalUI":"Focus mode disabled");
+  }
+  function configureFocusApps(){const current=[...readStringSet("minimalui_focus_apps")];const input=prompt("Enter app names to hide during Focus mode, separated by commas.",current.map(p=>allApps.find(a=>a.pkg===p)?.name).filter(Boolean).join(", "));if(input===null)return;const names=input.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);writeStringSet("minimalui_focus_apps",new Set(allApps.filter(a=>names.some(n=>a.name.toLowerCase().includes(n))).map(a=>a.pkg)));renderHome();renderDrawer();showToast("Focus apps updated");}
+  function manageHiddenApps(){const current=[...readStringSet("minimalui_hidden_apps")];const input=prompt("Enter installed app names to hide, separated by commas. Leave blank to clear hidden apps.",current.map(p=>allApps.find(a=>a.pkg===p)?.name).filter(Boolean).join(", "));if(input===null)return;const names=input.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);writeStringSet("minimalui_hidden_apps",new Set(allApps.filter(a=>names.some(n=>a.name.toLowerCase().includes(n))).map(a=>a.pkg)));renderDrawer();showToast("Hidden-app list updated");}
+  function toggleShowHidden(){const show=localStorage.getItem("minimalui_show_hidden")!=="1";localStorage.setItem("minimalui_show_hidden",show?"1":"0");document.getElementById("showHiddenBtn").textContent=show?"Hide hidden":"Show hidden";renderDrawer();}
+  function choosePastelWallpaper(){const options=["blush","sage","sky","sand","default"];const current=localStorage.getItem("minimalui_wallpaper")||"default";const choice=prompt("Choose wallpaper: blush, sage, sky, sand or default",current);if(!choice)return;const val=choice.trim().toLowerCase();if(!options.includes(val)){showToast("Choose blush, sage, sky, sand or default");return;}localStorage.setItem("minimalui_wallpaper",val);applyPastelWallpaper();}
+  function applyPastelWallpaper(){const home=document.getElementById("homeScreen");if(!home)return;home.classList.remove("wallpaper-blush","wallpaper-sage","wallpaper-sky","wallpaper-sand");const val=localStorage.getItem("minimalui_wallpaper")||"default";if(val!=="default")home.classList.add("wallpaper-"+val);const sub=document.getElementById("wallpaperSettingSub");if(sub)sub.textContent=val.charAt(0).toUpperCase()+val.slice(1)+" gradient";}
+  function openBatteryDashboard(){switchScreen("batteryScreen");refreshBatteryDashboard();}
+  function refreshBatteryDashboard(){if(!hasNative()){showToast("Battery details require the Android app");return;}try{const b=JSON.parse(AndroidBridge.getBatteryInfo());document.getElementById("batteryHero").textContent=(b.percent>=0?b.percent+"% battery":"Battery status");document.getElementById("batterySummary").textContent=b.charging?"Charging or fully charged":"On battery power";document.getElementById("batteryPercent").textContent=b.percent>=0?b.percent+"%":"--";document.getElementById("batteryTemp").textContent=b.temperatureC===null?"Unavailable":Number(b.temperatureC).toFixed(1)+"°C";document.getElementById("batteryCharging").textContent=b.charging?"Charging":"Not charging";document.getElementById("batteryHealth").textContent=b.health||"Unknown";const home=document.getElementById("homeBatteryWidget");if(home&&b.percent>=0)home.textContent="Battery · "+b.percent+"%";}catch(e){showToast("Battery information unavailable");}}
+  function openClipboardManager(){switchScreen("clipboardScreen");renderClipboardHistory();}
+  function getClipboardHistory(){try{return JSON.parse(localStorage.getItem("minimalui_clipboard_history")||"[]").slice(0,20)}catch(e){return []}}
+  function captureClipboard(){if(!hasNative()){showToast("Clipboard capture requires Android app");return;}try{const value=AndroidBridge.readClipboard();if(!value){showToast("Clipboard is empty");return;}const list=getClipboardHistory();list.unshift({text:value.slice(0,4000),time:Date.now()});localStorage.setItem("minimalui_clipboard_history",JSON.stringify(list.slice(0,20)));renderClipboardHistory();showToast("Clipboard captured");}catch(e){showToast("Clipboard access unavailable");}}
+  function renderClipboardHistory(){const host=document.getElementById("clipboardItems");if(!host)return;host.innerHTML="";getClipboardHistory().forEach((item,i)=>{const row=document.createElement("div");row.className="v12-clip-item";const text=document.createElement("div");text.textContent=item.text;const btn=document.createElement("button");btn.className="v12-action";btn.textContent="Copy";btn.style.marginTop="8px";btn.onclick=()=>hasNative()?AndroidBridge.writeClipboard(item.text):showToast("Copy requires Android app");row.append(text,btn);host.appendChild(row);});if(!host.children.length)host.innerHTML='<p class="v12-muted" style="margin-top:14px">No saved clipboard items yet.</p>';}
+  function clearClipboardHistory(){localStorage.removeItem("minimalui_clipboard_history");renderClipboardHistory();}
+  function backupLauncher(){const data={format:"MinimalUI-backup",version:12,createdAt:new Date().toISOString(),items:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("minimalui_")&&k!=="minimalui_clipboard_history")data.items[k]=localStorage.getItem(k);}data.items.minimalui_theme=currentThemeMode||"dark";if(hasNative())AndroidBridge.exportBackup(JSON.stringify(data));else showToast("Backup export requires Android app");}
+  window.onBackupRestored=function(raw){try{const data=JSON.parse(raw);if(data.format!=="MinimalUI-backup"||!data.items||typeof data.items!=="object")throw new Error("invalid");Object.keys(data.items).forEach(k=>{if(k.startsWith("minimalui_")&&typeof data.items[k]==="string")localStorage.setItem(k,data.items[k]);});currentThemeMode=localStorage.getItem("minimalui_theme")==="light"?"light":"dark";document.documentElement.setAttribute("data-theme",currentThemeMode==="light"?"light":"");applyPastelWallpaper();performanceMode=localStorage.getItem("minimalui_low_power_v8")!=="0";applyPerformanceMode();focusMode=localStorage.getItem("minimalui_focus_enabled")==="1";renderHome();renderDrawer();loadJot();restoreNotes();renderNotes();showToast("Launcher settings restored");}catch(e){showToast("This is not a valid MinimalUI backup");}};
+  function restoreLauncher(){if(hasNative())AndroidBridge.importBackup();else showToast("Backup restore requires Android app");}
+  function refreshMediaWidget(){if(!hasNative())return;try{const m=JSON.parse(AndroidBridge.getMediaInfo());document.getElementById("mediaTrackTitle").textContent=m.available?m.title:"No active player";document.getElementById("mediaTrackArtist").textContent=m.available?(m.artist||m.package):"Start music in a media app";document.getElementById("mediaPlayButton").textContent=m.playing?"Ⅱ":"▶";}catch(e){}}
+  function mediaControl(action){if(!hasNative()){showToast("Media controls require Android app");return;}if(action==="playpause"){const title=document.getElementById("mediaPlayButton").textContent;AndroidBridge.mediaAction(title==="Ⅱ"?"pause":"play");}else AndroidBridge.mediaAction(action);setTimeout(refreshMediaWidget,250);}
+  function openNotificationHub(){openShade();}
+
+  // SHADE & QUICK TOGGLES
+  let torchOn = false;
+  const soundModes = ["Ring", "Vibrate", "Mute"];
+  let soundIdx = 0;
+
+  function openShade() {
+    document.getElementById("shadeOverlay").classList.add("open");
+    refreshNotificationAccess();
+    if (hasNative()) window.AndroidBridge.refreshNotifications();
+  }
+
+  function closeShade() {
+    document.getElementById("shadeOverlay").classList.remove("open");
+  }
+
+  function adjustBrightness(val) {
+    document.getElementById("brightVal").textContent = val + "%";
+    if (hasNative()) {
+      if (window.AndroidBridge.setSystemBrightness) window.AndroidBridge.setSystemBrightness(Number(val));
+      else window.AndroidBridge.setWindowBrightness(Number(val));
+    }
+  }
+
+  function cleanRam() {
+    openSystemSettings("apps");
+    showToast("Android manages RAM automatically; app management opened");
+  }
+
+  function switchScreen(id) {
+    if (typeof stopQrScanner === "function") stopQrScanner();
+    if (document.activeElement) document.activeElement.blur();
+    closeShade();
+    if (id === "settingsScreen") closeHomeAppsSelector();
+
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    if (id === "filesScreen") refreshStorageStats();
+    if (id === "drawerScreen") {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      document.getElementById("clearSearchBtn").style.display = "none";
+      renderDrawer();
+    }
+  }
+
+  function toggleTorch() {
+    const desired = !torchOn;
+    if (desired && hasNative() && !window.AndroidBridge.ensureCameraPermission()) {
+      showToast("Allow camera access, then tap Flashlight again");
+      return;
+    }
+    if (desired && !hasNative()) {
+      showToast("Flashlight control is available in the Android app");
+      return;
+    }
+    torchOn = desired;
+    const tile = document.getElementById("torchTile");
+    const frame = document.getElementById("phoneFrame");
+    document.getElementById("torchLabel").textContent = torchOn ? "Torch On" : "Torch Off";
+    tile.classList.toggle("on", torchOn);
+    frame.classList.toggle("torch-glow", torchOn);
+    if (hasNative()) window.AndroidBridge.setTorch(torchOn);
+    showToast(torchOn ? "Flashlight On" : "Flashlight Off");
+  }
+
+
+
+  function cycleSound() {
+    soundIdx = (soundIdx + 1) % soundModes.length;
+    const mode = soundModes[soundIdx];
+    const tile = document.getElementById("soundTile");
+    document.getElementById("soundLabel").textContent = `Sound: ${mode}`;
+    tile.classList.toggle("on", mode === "Ring"); if (hasNative()) window.AndroidBridge.setRingerMode(mode);
+  }
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "");
+    document.getElementById("darkBtn").classList.toggle("active", theme === "dark");
+    document.getElementById("lightBtn").classList.toggle("active", theme === "light");
+  }
+
+  function toggleFullscreen() {
+    const isFs = document.body.classList.toggle("fullscreen-mode");
+    const btn = document.getElementById("fsBtn");
+    btn.classList.toggle("active", isFs);
+    btn.innerHTML = isFs
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg> Exit Fullscreen`
+      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg> Fullscreen Phone`;
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  // FIXED ONE UI STYLE NOTIFICATION PULL GESTURE:
+  // 1. Must start at the TOP EDGE status-bar zone (within top 56px of phone screen) — NOT accidental middle-screen touches!
+  // 2. Requires an intentional downward pull distance (> 115px, vs 50px before) so slight nudges never trigger it.
+  // 3. Shows a live visual pull-bar hint while dragging down from the top edge.
+  const phoneFrame = document.getElementById("phoneFrame");
+  const shadeOverlay = document.getElementById("shadeOverlay");
+  const pullIndicator = document.getElementById("shadePullIndicator");
+  let gestureStartX = 0, gestureStartY = 0, validTopPull = false, isPointerDown = false, lastHomeTap = 0;
+
+  function onGestureStart(clientX, clientY) {
+    isPointerDown = true;
+    gestureStartX = clientX;
+    gestureStartY = clientY;
+    const frameTop = phoneFrame.getBoundingClientRect().top;
+    // Strict One UI top-edge bezel/status-bar trigger zone (top 58px only)
+    const relY = clientY - frameTop; validTopPull = !shadeOverlay.classList.contains("open") && relY >= 36 && relY <= 260;
+  }
+
+  function onGestureMove(clientX, clientY) {
+    if (!isPointerDown || !validTopPull) return;
+    const pullDown = clientY - gestureStartY;
+    if (pullDown > 12) {
+      const progress = Math.min(1, pullDown / 115);
+      pullIndicator.style.opacity = progress * 0.85;
+      pullIndicator.style.transform = `translateX(-50%) scaleX(${0.4 + progress * 0.6})`;
+    }
+  }
+
+  function onGestureEnd(endX, endY) {
+    if (!isPointerDown) return;
+    isPointerDown = false;
+    pullIndicator.style.opacity = "0";
+    pullIndicator.style.transform = "translateX(-50%) scaleX(0.4)";
+
+    const diffX = gestureStartX - endX;
+    const diffY = gestureStartY - endY;
+
+    // Close shade when sliding UP inside shade
+    if (shadeOverlay.classList.contains("open")) {
+      if (diffY > 75 && Math.abs(diffY) > Math.abs(diffX) * 1.4) closeShade();
+      return;
+    }
+
+    // Open shade ONLY if drag started from top edge AND pulled down intentionally (> 115px)
+    if (validTopPull && diffY < -95 && Math.abs(diffY) > Math.abs(diffX) * 1.4) {
+      openShade();
+      validTopPull = false;
+      return;
+    }
+    validTopPull = false;
+
+    const homeActive = document.getElementById("homeScreen").classList.contains("active");
+    if (!homeActive) return;
+    if (Math.abs(diffX) < 12 && Math.abs(diffY) < 12 && gestureStartY > phoneFrame.getBoundingClientRect().top + 250) {
+      const now=Date.now(); if(now-lastHomeTap<320){openShade();lastHomeTap=0;return;} lastHomeTap=now;
+    }
+    if (diffY > 95 && Math.abs(diffY) > Math.abs(diffX) * 1.35) { switchScreen("drawerScreen"); return; }
+
+    // Intentional horizontal shortcuts on Home Screen: launch native Camera / Dialer.
+    if (Math.abs(diffX) > Math.abs(diffY) * 1.5 && Math.abs(diffX) > 75) {
+      if (diffX > 0) {
+        if (hasNative()) window.AndroidBridge.launchCamera();
+        else switchScreen("cameraScreen");
+      } else {
+        if (hasNative()) window.AndroidBridge.openSystemSettings("dialer");
+        else switchScreen("phoneScreen");
+      }
+    }
+  }
+
+  phoneFrame.addEventListener("touchstart", e => onGestureStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  phoneFrame.addEventListener("touchmove", e => onGestureMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  phoneFrame.addEventListener("touchend", e => onGestureEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+
+  phoneFrame.addEventListener("mousedown", e => onGestureStart(e.clientX, e.clientY));
+  phoneFrame.addEventListener("mousemove", e => onGestureMove(e.clientX, e.clientY));
+  phoneFrame.addEventListener("mouseup", e => onGestureEnd(e.clientX, e.clientY));
+
+  try { performanceMode = localStorage.getItem("minimalui_low_power_v8") !== "0"; } catch (e) { performanceMode = true; }
+  applyPerformanceMode();
+  updateClockAndSpeed();
+  setInterval(updateClockAndSpeed, 60000);
+  renderWeather();
+  refreshLiveWeather();
+  refreshDnsProtectionStatus();
+  loadJot();
+  restoreNotes();
+  renderNotes();
+  initNativeInstalledApps();
+  renderHome();
+  renderDrawer();
+  buildAlphaBar();
+  renderCallLogs();
+  renderContacts();
+  buildDialer();
+  buildCalculator();
+  refreshNotificationAccess();
+  applyPastelWallpaper();
+  if (document.getElementById("focusTile")) document.getElementById("focusTile").textContent=focusMode?"Focus mode · On":"Focus mode";
+  if (document.getElementById("focusSettingState")) document.getElementById("focusSettingState").textContent=focusMode?"On":"Off";
+  refreshMediaWidget();
+  if (hasNative()) refreshBatteryDashboard();
+</script>
+</body>
+</html>
