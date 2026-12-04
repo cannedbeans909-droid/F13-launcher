@@ -289,7 +289,7 @@ class MainActivity : Activity() {
             "storage" -> Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
             "apps" -> Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
             "notifications" -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-            "notification_settings" -> Intent(Settings.ACTION_NOTIFICATION_SETTINGS)
+            "notification_settings" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply { putExtra(Settings.EXTRA_APP_PACKAGE, packageName) }
             "security" -> Intent(Settings.ACTION_SECURITY_SETTINGS)
             "data" -> Intent(Settings.ACTION_DATA_USAGE_SETTINGS)
             "dialer" -> Intent(Intent.ACTION_DIAL)
@@ -613,7 +613,7 @@ class MainActivity : Activity() {
                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Private DNS hostname", hostname))
             } catch (_: Exception) { }
             val settingsIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                Intent(Settings.ACTION_PRIVATE_DNS_SETTINGS)
+                Intent("android.settings.PRIVATE_DNS_SETTINGS")
             } else {
                 Intent(Settings.ACTION_WIRELESS_SETTINGS)
             }
